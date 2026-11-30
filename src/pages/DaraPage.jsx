@@ -706,7 +706,7 @@ export default function DaraPage({
                       aria-current={isActive}
                     >
                       <img
-                        src={slide.thumb || slide.src}
+                        src={slide.src || slide.thumb}
                         alt={slide.headline}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         loading="eager"

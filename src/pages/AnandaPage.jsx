@@ -504,7 +504,7 @@ export default function AnandaPage({
         return {
           ...slide,
           src: isLegacySlide ? fallback?.src : slide.src,
-          thumb: isLegacySlide ? fallback?.thumb : (slide.thumb || slide.src || fallback?.thumb),
+          thumb: isLegacySlide ? fallback?.thumb : (slide.src || slide.thumb || fallback?.thumb),
           title: knSlide?.title || (isLegacySlide ? fallback?.title : (slide.headline || slide.title || fallback?.title)),
           desc: knSlide?.desc || (isLegacySlide || isLegacyText ? fallback?.desc : (slide.subtitle || slide.desc || fallback?.desc)),
         };
@@ -514,7 +514,7 @@ export default function AnandaPage({
     return localized.map((slide, idx) => ({
       ...slide,
       src: slide.src || ANANDA_HERO_SLIDES[idx]?.src,
-      thumb: slide.thumb || slide.src || ANANDA_HERO_SLIDES[idx]?.thumb,
+      thumb: slide.src || slide.thumb || ANANDA_HERO_SLIDES[idx]?.thumb,
       title: slide.title || ANANDA_HERO_SLIDES[idx]?.title,
       desc: slide.desc || ANANDA_HERO_SLIDES[idx]?.desc,
     }));
@@ -1020,7 +1020,7 @@ export default function AnandaPage({
                       aria-current={isActive}
                     >
                       <img
-                        src={slide.thumb || slide.src}
+                        src={slide.src || slide.thumb}
                         alt={slide.title}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         loading="eager"

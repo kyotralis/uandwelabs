@@ -213,7 +213,7 @@ export default function AuraPage({
       return {
         ...slide,
         src: resolveAuraImage(slide.src, fallbackSlideImg, blocked),
-        thumb: resolveAuraImage(slide.thumb || slide.src, fallbackSlideImg, blocked),
+        thumb: resolveAuraImage(slide.src || slide.thumb, fallbackSlideImg, blocked),
         headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
         category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
         subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
@@ -474,7 +474,7 @@ export default function AuraPage({
                       aria-current={isActive}
                     >
                       <img
-                        src={slide.thumb || slide.src}
+                        src={slide.src || slide.thumb}
                         alt={slide.headline}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         loading="eager"

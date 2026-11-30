@@ -101,7 +101,9 @@ export default function Hero({
       return {
         ...slide,
         src: isAuraHeroSlide ? resolveAuraImage(slide.src, auraSmartCityHero) : slide.src,
-        thumb: isAuraHeroSlide ? resolveAuraImage(slide.thumb || slide.src, auraSmartCityHero) : slide.thumb,
+        thumb: isAuraHeroSlide
+          ? resolveAuraImage(slide.src || slide.thumb, auraSmartCityHero)
+          : (slide.src || slide.thumb),
         category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
         headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
         tagline: isKn ? (tr.tagline || slide.tagline) : (slide.tagline || tr.tagline),
@@ -234,7 +236,7 @@ export default function Hero({
                     aria-current={isActive}
                   >
                     <img
-                      src={slide.thumb || slide.src}
+                      src={slide.src || slide.thumb}
                       alt={slide.headline}
                       style={slide.thumbStyle || {}}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"

@@ -1,41 +1,49 @@
 import { useState } from 'react'
-import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
 import ScrollReveal from './ui/ScrollReveal'
 import { useTranslation } from '../i18n'
-import { useCmsContent } from '../services/contentStore'
 import { showToast } from './ui/Toast'
-import { openOutlookCompose } from '../utils/outlookMail'
+import { contactApi } from '../services/api'
 
 export default function ContactSection() {
   const { t, isKn } = useTranslation()
   const cs = t.contactSection || {}
-  const [cmsSettings] = useCmsContent('settings')
-
-  const contactEmail = cmsSettings?.contactEmail || 'contact@uandwelabs.com'
 
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+  const [isSending, setIsSending] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
-  const buildMailPayload = () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (isSending) return
+
     const cleanName = formData.name.trim()
     const cleanEmail = formData.email.trim()
     const cleanMessage = formData.message.trim()
-    return {
-      subject: `Inquiry from ${cleanName}`,
-      body: `Name: ${cleanName}\nReply Email: ${cleanEmail}\n\nMessage:\n${cleanMessage}`,
-    }
-  }
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+    if (!cleanName || !cleanEmail || !cleanMessage) {
       showToast(cs.validationToast || 'Please fill in your name, email, and message.', 'error')
       return
     }
 
-    openOutlookCompose(contactEmail, buildMailPayload())
-    setSubmitted(true)
-    showToast(cs.sentToast || 'Opening Outlook Web compose with your message.', 'success')
+    setIsSending(true)
+    try {
+      await contactApi.sendInquiry({
+        name: cleanName,
+        email: cleanEmail,
+        message: cleanMessage,
+      })
+      setSubmitted(true)
+      setFormData({ name: '', email: '', message: '' })
+      showToast(cs.sentToast || 'Message sent directly to recruit@uandwelabs.com.', 'success')
+    } catch (error) {
+      showToast(
+        error?.message || cs.errorToast || 'Failed to send your message. Please try again.',
+        'error'
+      )
+    } finally {
+      setIsSending(false)
+    }
   }
 
   return (
@@ -75,21 +83,14 @@ export default function ContactSection() {
                   <div className="flex items-center gap-3 text-emerald-400">
                     <CheckCircle2 size={22} />
                     <h3 className="text-2xl font-normal text-white tracking-tight">
-                      {cs.successTitle || 'Outlook Compose Ready'}
+                      {cs.successTitle || 'Message Sent'}
                     </h3>
                   </div>
                   <p className="text-sm sm:text-base text-neutral-400 max-w-lg leading-relaxed">
                     {cs.successDesc ||
-                      'Your inquiry draft has been opened in Outlook Web. Hit Send in your Outlook tab, or reset below to draft another message.'}
+                      'Your inquiry has been delivered directly to recruit@uandwelabs.com. Our team will get back to you soon.'}
                   </p>
                   <div className="pt-2 flex flex-wrap items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => openOutlookCompose(contactEmail, buildMailPayload())}
-                      className="px-6 py-3 rounded-full bg-white text-black text-xs font-semibold tracking-wider uppercase hover:bg-neutral-200 transition-colors cursor-pointer"
-                    >
-                      {cs.reopenOutlook || 'Open Outlook Again'}
-                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -166,20 +167,25 @@ export default function ContactSection() {
                   <div className="pt-4 flex justify-start">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-4 group cursor-pointer active:scale-[0.98] transition-transform duration-150"
+                      disabled={isSending}
+                      className="inline-flex items-center gap-4 group cursor-pointer active:scale-[0.98] transition-transform duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <span
                         className={`font-semibold uppercase text-white group-hover:text-neutral-300 transition-colors ${
                           isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'
                         }`}
                       >
-                        {cs.submitBtn || 'Connect With Us'}
+                        {isSending ? (cs.sendingBtn || 'Sending...') : (cs.submitBtn || 'Connect With Us')}
                       </span>
 
                       <div className="h-[1.5px] w-10 sm:w-14 bg-white/50 group-hover:w-16 sm:group-hover:w-20 group-hover:bg-white transition-all duration-300" />
 
                       <div className="w-9 h-9 rounded-full border border-white/50 bg-white/5 flex items-center justify-center group-hover:border-white group-hover:bg-white group-hover:text-black transition-all duration-300 text-white">
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                        {isSending ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                        )}
                       </div>
                     </button>
                   </div>

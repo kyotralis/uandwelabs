@@ -293,4 +293,18 @@ export const authApi = {
   },
 };
 
+export const contactApi = {
+  /**
+   * Sends homepage contact inquiry directly via backend SMTP to recruit@uandwelabs.com
+   */
+  async sendInquiry({ name, email, message }) {
+    const res = await fetch(`${API_BASE}/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, message }),
+    });
+    return parseResponse(res, 'Failed to send inquiry');
+  },
+};
+
 

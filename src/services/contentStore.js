@@ -1301,7 +1301,10 @@ export const DEFAULT_CMS_DATA = {
   "privacyPolicy": {
     "contact": {
     "contactEmail": "privacy@uandwelabs.com",
-    "label": "Direct Inquiry"
+    "label": "Direct Inquiry",
+    "officeHeading": "OFFICE OF DATA PROTECTION & SOVEREIGNTY",
+    "officeName": "UandWe Labs Engineering Campus",
+    "officeAddress": "Bengaluru, Karnataka 560001, India"
 },
   "hero": {
     "titleLine1": "Privacy Policy &",
@@ -1353,6 +1356,9 @@ export const DEFAULT_CMS_DATA = {
       "title": "5. Data Protection Officer & Inquiries",
       "content": "For formal privacy inquiries, cryptographic audits, or data deletion requests, contact our engineering desk at the Office of Data Protection & Sovereignty, Bengaluru, Karnataka, India.",
       "bulletPoints": "",
+      "officeHeading": "OFFICE OF DATA PROTECTION & SOVEREIGNTY",
+      "officeName": "UandWe Labs Engineering Campus",
+      "officeAddress": "Bengaluru, Karnataka 560001, India",
       "contactEmail": "privacy@uandwelabs.com"
     }
   ]

@@ -106,6 +106,9 @@ export default function PrivacyPolicyPage({
       title: '5. Data Protection Officer & Inquiries',
       content:
         'For formal privacy inquiries, cryptographic audits, or data deletion requests, contact our engineering desk:',
+      officeHeading: 'OFFICE OF DATA PROTECTION & SOVEREIGNTY',
+      officeName: 'UandWe Labs Engineering Campus',
+      officeAddress: 'Bengaluru, Karnataka 560001, India',
       contactEmail: 'privacy@uandwelabs.com',
     },
   ]
@@ -298,9 +301,25 @@ export default function PrivacyPolicyPage({
 
                   {(sec.id === 'contact' || sec.contactEmail) && (
                     <div className="p-6 rounded-2xl bg-neutral-950 text-white space-y-2 text-sm font-mono mt-4">
-                      <p className="text-neutral-400">OFFICE OF DATA PROTECTION & SOVEREIGNTY</p>
-                      <p className="text-white font-medium">UandWe Labs Engineering Campus</p>
-                      <p className="text-neutral-300">Bengaluru, Karnataka 560001, India</p>
+                      <div className="flex items-start justify-between gap-4">
+                        <p className="text-neutral-400">
+                          {sec.officeHeading || contactData.officeHeading || 'OFFICE OF DATA PROTECTION & SOVEREIGNTY'}
+                        </p>
+                        <AdminEditButton
+                          section="privacyPolicy"
+                          field="contact"
+                          label="Contact Box Content"
+                          inline={true}
+                          buttonText="Edit Box"
+                          className="text-[10px] py-0.5 px-2 font-mono shrink-0"
+                        />
+                      </div>
+                      <p className="text-white font-medium">
+                        {sec.officeName || contactData.officeName || 'UandWe Labs Engineering Campus'}
+                      </p>
+                      <p className="text-neutral-300">
+                        {sec.officeAddress || contactData.officeAddress || 'Bengaluru, Karnataka 560001, India'}
+                      </p>
                       <p className="pt-2">
                         Email:{' '}
                         <a

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import Lenis from 'lenis'
 
 import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
@@ -192,6 +193,41 @@ function App() {
   useEffect(() => {
     currentPageRef.current = currentPage
   }, [currentPage])
+
+  // Unified Lenis smooth momentum scrolling for Home and Product pages (Ananda, Dara, Aura)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const isSmoothPage = currentPage === 'home' || currentPage === 'ananda' || currentPage === 'dara' || currentPage === 'aura'
+    if (!isSmoothPage) return
+
+    const lenis = new Lenis({
+      duration: 1.35,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 0.72,
+      touchMultiplier: 1.25,
+    })
+
+    window.__lenis = lenis
+
+    let rafId
+    function raf(time) {
+      lenis.raf(time)
+      rafId = requestAnimationFrame(raf)
+    }
+
+    rafId = requestAnimationFrame(raf)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      lenis.destroy()
+      if (window.__lenis === lenis) {
+        delete window.__lenis
+      }
+    }
+  }, [currentPage === 'home' || currentPage === 'ananda' || currentPage === 'dara' || currentPage === 'aura'])
   const [anandaCategory, setAnandaCategory] = useState(() => getRouteInfo().category)
   const [loginMode, setLoginMode] = useState(() => getRouteInfo().mode)
   const [welcomeMessage, setWelcomeMessage] = useState('')

@@ -1,4 +1,5 @@
-const Logo = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795505972/uandwelabs/cms/logo_1795505971242.png'
+const Logo = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795773856/uandwelabs/cms/uandwe_logo_1795773854042.png'
+const LEGACY_LOGO_PATTERN = /logo_1795505971242|UandWe_Labs_logo_transparent_corners/i
 import { useTranslation } from '../i18n'
 import { useCmsContent } from '../services/contentStore'
 import AdminEditButton from './AdminEditButton'
@@ -16,7 +17,7 @@ export default function Footer({
   onNavigateToTerms,
 }) {
   const [cmsSettings] = useCmsContent('settings')
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const f = t.footer || {}
 
   const scrollToSection = (id) => {
@@ -66,8 +67,16 @@ export default function Footer({
               className="inline-flex items-center gap-3 mb-4 group cursor-pointer"
             >
               <img
-                src={cmsSettings?.footer?.logo || cmsSettings?.logo || Logo}
+                src={(() => {
+                  const rawLogo = cmsSettings?.footer?.logo || cmsSettings?.logo || ''
+                  return rawLogo && !LEGACY_LOGO_PATTERN.test(rawLogo) ? rawLogo : Logo
+                })()}
                 alt="UandWe Labs logo"
+                onError={(e) => {
+                  if (e.currentTarget.src !== Logo) {
+                    e.currentTarget.src = Logo
+                  }
+                }}
                 className="h-11 sm:h-12 w-auto object-contain group-hover:scale-105 transition-all"
               />
               <span className="text-[19px] sm:text-[20px] font-semibold tracking-[-0.03em] text-slate-900 group-hover:text-black transition-colors font-['Inter']">
@@ -76,7 +85,7 @@ export default function Footer({
             </a>
 
             <p className="text-sm text-slate-500 font-normal leading-relaxed max-w-sm mt-1">
-              {cmsSettings?.footer?.footerTagline || cmsSettings?.footerTagline || f.description || 'We bridge generative intelligence, environmental physics, and precision engineering to design sustainable, future-ready realities.'}
+              {isKn ? (f.description || 'We bridge generative intelligence, environmental physics, and precision engineering to design sustainable, future-ready realities.') : (cmsSettings?.footer?.footerTagline || cmsSettings?.footerTagline || f.description || 'We bridge generative intelligence, environmental physics, and precision engineering to design sustainable, future-ready realities.')}
             </p>
           </div>
 
@@ -238,7 +247,7 @@ export default function Footer({
         {/* ================= BOTTOM BAR: COPYRIGHT & LEGAL ================= */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div>
-            <span>{cmsSettings?.footer?.copyrightText || cmsSettings?.copyrightText || f.copyright || '© 2026 uandwelabs. All rights reserved.'}</span>
+            <span>{isKn ? (f.copyright || '© 2026 uandwelabs. All rights reserved.') : (cmsSettings?.footer?.copyrightText || cmsSettings?.copyrightText || f.copyright || '© 2026 uandwelabs. All rights reserved.')}</span>
           </div>
 
           <div className="flex items-center gap-5 sm:gap-6 flex-wrap">

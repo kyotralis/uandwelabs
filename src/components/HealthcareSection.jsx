@@ -43,7 +43,7 @@ export const HEALTHCARE_SLIDES = [
 
 export default function HealthcareSection({ onNavigateToDara }) {
   const [cmsHome] = useCmsContent('home')
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const h = t.healthcare || {}
 
   const localizedSlides = useMemo(() => {
@@ -51,22 +51,25 @@ export default function HealthcareSection({ onNavigateToDara }) {
       ? cmsHome.healthcareSlides
       : HEALTHCARE_SLIDES
 
-    return base.map((slide, idx) => ({
-      ...slide,
-      title: slide.title || h.slides?.[idx]?.title,
-      subtitle: slide.subtitle || h.slides?.[idx]?.subtitle,
-      meta: slide.meta || h.slides?.[idx]?.meta,
-    }))
-  }, [cmsHome?.healthcareSlides, h])
+    return base.map((slide, idx) => {
+      const tr = h.slides?.[idx] || {}
+      return {
+        ...slide,
+        title: isKn ? (tr.title || slide.title) : (slide.title || tr.title),
+        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
+        meta: isKn ? (tr.meta || slide.meta) : (slide.meta || tr.meta),
+      }
+    })
+  }, [cmsHome?.healthcareSlides, h, isKn])
 
   return (
     <div className="relative">
       <ProductShowcaseSection
         id="healthcare"
-        title={cmsHome?.healthcare?.title || h.title || 'Dara'}
-        subtitle={cmsHome?.healthcare?.subtitle || h.subtitle || 'Healthcare'}
-        description={cmsHome?.healthcare?.description || h.description || 'Smart assistive device for seniors—featuring a talking clock, reading magnifier, night torch, rise-to-wake display, and automatic fall emergency alerts.'}
-        buttonText={cmsHome?.healthcare?.buttonText || h.buttonText || 'EXPLORE DARA'}
+        title={isKn ? (h.title || 'Dara') : (cmsHome?.healthcare?.title || h.title || 'Dara')}
+        subtitle={isKn ? (h.subtitle || 'Healthcare') : (cmsHome?.healthcare?.subtitle || h.subtitle || 'Healthcare')}
+        description={isKn ? (h.description || 'Smart assistive device for seniors—featuring a talking clock, reading magnifier, night torch, rise-to-wake display, and automatic fall emergency alerts.') : (cmsHome?.healthcare?.description || h.description || 'Smart assistive device for seniors—featuring a talking clock, reading magnifier, night torch, rise-to-wake display, and automatic fall emergency alerts.')}
+        buttonText={isKn ? (h.buttonText || 'EXPLORE DARA') : (cmsHome?.healthcare?.buttonText || h.buttonText || 'EXPLORE DARA')}
         onButtonClick={() => {
           if (onNavigateToDara) {
             onNavigateToDara()

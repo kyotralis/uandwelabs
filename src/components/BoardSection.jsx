@@ -3,11 +3,17 @@ import ProductShowcaseSection from './ProductShowcaseSection'
 import { useTranslation } from '../i18n'
 import { useCmsContent } from '../services/contentStore'
 import AdminEditButton from './AdminEditButton'
+import {
+  auraExpresswayLpr,
+  auraMetroBoulevard,
+  auraPortTerminal,
+  resolveAuraImage,
+} from '../constants/auraImages'
 
 // Aura Physical AI Slides
 export const BOARD_SLIDES = [
   {
-    src: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433117/uandwelabs/cms/aura_2_1795433115192.jpg',
+    src: auraExpresswayLpr,
     alt: 'AURA LPR - AI-powered license plate recognition and vehicle identification',
     title: 'AURA LPR',
     subtitle: 'AI-powered license plate recognition and vehicle identification',
@@ -18,7 +24,7 @@ export const BOARD_SLIDES = [
     ],
   },
   {
-    src: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433119/uandwelabs/cms/aura_1_1795433117743.jpg',
+    src: auraMetroBoulevard,
     alt: 'AURA VISION - Intelligent cameras with real-time AI detection',
     title: 'AURA VISION',
     subtitle: 'Intelligent cameras with real-time AI detection',
@@ -29,7 +35,7 @@ export const BOARD_SLIDES = [
     ],
   },
   {
-    src: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433121/uandwelabs/cms/aura_sentinel_ladybug_1795433118929.jpg',
+    src: auraPortTerminal,
     alt: 'AURA SENTINEL - Multi-camera security and suspicious vehicle monitoring',
     title: 'AURA SENTINEL',
     subtitle: 'Multi-camera security and suspicious vehicle monitoring',
@@ -42,7 +48,7 @@ export const BOARD_SLIDES = [
 ]
 
 export default function BoardSection({ onNavigateToAura }) {
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const b = t.board || {}
   const [cmsAura] = useCmsContent('aura')
 
@@ -51,22 +57,30 @@ export default function BoardSection({ onNavigateToAura }) {
     : BOARD_SLIDES
 
   const localizedSlides = useMemo(() => {
-    return activeSlides.map((slide, idx) => ({
-      ...slide,
-      title: slide.title || b.slides?.[idx]?.title,
-      subtitle: slide.subtitle || b.slides?.[idx]?.subtitle,
-      meta: slide.meta || b.slides?.[idx]?.meta,
-    }))
-  }, [activeSlides, b])
+    return activeSlides.map((slide, idx) => {
+      const tr = b.slides?.[idx] || {}
+      const fallbackImg = BOARD_SLIDES[idx % BOARD_SLIDES.length]?.src || auraExpresswayLpr
+      const rawSrc = idx === 2 && slide.src?.includes('aura-perimeter-mesh') ? auraPortTerminal : slide.src
+      const rawThumb = idx === 2 && (slide.thumb || slide.src)?.includes('aura-perimeter-mesh') ? auraPortTerminal : (slide.thumb || slide.src)
+      return {
+        ...slide,
+        src: resolveAuraImage(rawSrc, fallbackImg),
+        thumb: resolveAuraImage(rawThumb, fallbackImg),
+        title: isKn ? (tr.title || slide.title) : (slide.title || tr.title),
+        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
+        meta: isKn ? (tr.meta || slide.meta) : (slide.meta || tr.meta),
+      }
+    })
+  }, [activeSlides, b, isKn])
 
   return (
     <div className="relative">
       <ProductShowcaseSection
         id="board"
-        title={cmsAura?.board?.title || b.title || 'Aura'}
-        subtitle={cmsAura?.board?.subtitle || b.subtitle || 'Physical AI'}
-        description={cmsAura?.board?.description || b.description || 'Smart cameras and vehicle analytics powered by edge AI—delivering real-time visibility, threat detection, and proactive security.'}
-        buttonText={cmsAura?.board?.buttonText || b.buttonText || 'EXPLORE AURA'}
+        title={isKn ? (b.title || 'Aura') : (cmsAura?.board?.title || b.title || 'Aura')}
+        subtitle={isKn ? (b.subtitle || 'Physical AI') : (cmsAura?.board?.subtitle || b.subtitle || 'Physical AI')}
+        description={isKn ? (b.description || 'Smart cameras and vehicle analytics powered by edge AI—delivering real-time visibility, threat detection, and proactive security.') : (cmsAura?.board?.description || b.description || 'Smart cameras and vehicle analytics powered by edge AI—delivering real-time visibility, threat detection, and proactive security.')}
+        buttonText={isKn ? (b.buttonText || 'EXPLORE AURA') : (cmsAura?.board?.buttonText || b.buttonText || 'EXPLORE AURA')}
         onButtonClick={() => {
           if (onNavigateToAura) {
             onNavigateToAura()
@@ -75,7 +89,7 @@ export default function BoardSection({ onNavigateToAura }) {
             window.dispatchEvent(new Event('popstate'))
           }
         }}
-        nextSectionId="beliefs"
+        nextSectionId="contact"
         slides={localizedSlides}
         leftControls={
           <AdminEditButton section="aura" field="board" label="Aura Overview" buttonText="Edit Overview" inline />

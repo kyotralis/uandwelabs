@@ -24,12 +24,15 @@ export default function CareersPage({
   onNavigateBack,
  
 }) {
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const cp = t.careersPage || {}
 
   const [cmsCareers] = useCmsContent('careers')
 
   const jobs = useMemo(() => {
+    if (isKn && Array.isArray(cp.jobs) && cp.jobs.length > 0) {
+      return cp.jobs
+    }
     if (Array.isArray(cmsCareers) && cmsCareers.length > 0) {
       return cmsCareers
     }
@@ -37,17 +40,22 @@ export default function CareersPage({
       return cmsCareers.items
     }
     return cp.jobs || []
-  }, [cmsCareers, cp.jobs])
+  }, [cmsCareers, cp.jobs, isKn])
 
   const heroImage = (typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.image) || 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433142/uandwelabs/cms/about_team_discussion_1795433140845.jpg'
-  const heroHeadline = (typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.headline) || (cp.heroTitle?.line1 ? `${cp.heroTitle.line1} ${cp.heroTitle.line2 || ''}` : 'Build What Endures. Careers at UANDWE Labs.')
-  const heroSubtitle = (typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.subtitle) || cp.heroSubtitle || 'We are expanding our research and engineering branch in Bengaluru. We bring together hardware craftsmen and computational engineers building deep technology that truly endures.'
+  const heroHeadline = isKn
+    ? (cp.heroTitle?.line1 ? `${cp.heroTitle.line1} ${cp.heroTitle.line2 || ''}` : 'Build What Endures. Careers at UANDWE Labs.')
+    : ((typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.headline) || (cp.heroTitle?.line1 ? `${cp.heroTitle.line1} ${cp.heroTitle.line2 || ''}` : 'Build What Endures. Careers at UANDWE Labs.'))
+  const heroSubtitle = isKn
+    ? (cp.heroSubtitle || 'We are expanding our research and engineering branch in Bengaluru. We bring together hardware craftsmen and computational engineers building deep technology that truly endures.')
+    : ((typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.subtitle) || cp.heroSubtitle || 'We are expanding our research and engineering branch in Bengaluru. We bring together hardware craftsmen and computational engineers building deep technology that truly endures.')
 
   const lifeBenches = useMemo(() => {
-    if (typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && Array.isArray(cmsCareers?.lifeBenches) && cmsCareers.lifeBenches.length > 0) {
+    if (!isKn && typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && Array.isArray(cmsCareers?.lifeBenches) && cmsCareers.lifeBenches.length > 0) {
       return cmsCareers.lifeBenches
     }
-    return cp.lifeBenches || [
+    const cmsBenches = (typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && Array.isArray(cmsCareers?.lifeBenches)) ? cmsCareers.lifeBenches : []
+    const defaultBenches = [
       {
         title: 'From Wild Ideas to Living Cities',
         desc: 'We explore how breezes flow through neighborhood courtyards, how sunlight naturally warms living rooms, and how future buildings can live in gentle harmony with nature.',
@@ -67,7 +75,11 @@ export default function CareersPage({
         image: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433149/uandwelabs/cms/about_indian_team_1_1795433147917.jpg',
       },
     ]
-  }, [cmsCareers, cp.lifeBenches])
+    return (cp.lifeBenches || defaultBenches).map((item, idx) => ({
+      ...item,
+      image: item.image || cmsBenches[idx]?.image || defaultBenches[idx]?.image,
+    }))
+  }, [cmsCareers, cp.lifeBenches, isKn])
 
   const [activeJob, setActiveJob] = useState(null)
   const [isApplying, setIsApplying] = useState(false)
@@ -366,7 +378,7 @@ export default function CareersPage({
   }, [jobs.length, lifeBenches.length])
 
   const convictions = useMemo(() => {
-    if (typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && Array.isArray(cmsCareers?.convictions) && cmsCareers.convictions.length > 0) {
+    if (!isKn && typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && Array.isArray(cmsCareers?.convictions) && cmsCareers.convictions.length > 0) {
       return cmsCareers.convictions
     }
     return cp.convictions || [
@@ -391,10 +403,10 @@ export default function CareersPage({
         desc: 'We dedicate our careers to solving problems that truly matter. Every system we ship is built to improve lives, respect privacy, and leave a positive, enduring mark on the world.',
       },
     ]
-  }, [cmsCareers, cp.convictions])
+  }, [cmsCareers, cp.convictions, isKn])
 
   const benefits = useMemo(() => {
-    if (typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && Array.isArray(cmsCareers?.benefits) && cmsCareers.benefits.length > 0) {
+    if (!isKn && typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && Array.isArray(cmsCareers?.benefits) && cmsCareers.benefits.length > 0) {
       return cmsCareers.benefits
     }
     return cp.benefits || [
@@ -415,7 +427,7 @@ export default function CareersPage({
         desc: 'Comprehensive relocation packages to Bengaluru, ergonomic Herman Miller benches, catered nutritious meals, and high-performance mobile hardware.',
       },
     ]
-  }, [cmsCareers, cp.benefits])
+  }, [cmsCareers, cp.benefits, isKn])
 
   const handleOpenApplication = (job) => {
     setActiveJob(job)
@@ -427,9 +439,9 @@ export default function CareersPage({
     setActiveJob({
       id: 'general-technical-inquiry',
       title: cp.spontaneousTitle || 'General Technical Fellowship / Inquiry',
-      division: 'UandWe Research Labs · Bengaluru',
-      location: 'Bengaluru, India · Flexible',
-      type: 'Fellowship / Technical Role',
+      division: isKn ? (cp.generalInquiryDivision || 'UandWe Research Labs · Bengaluru') : 'UandWe Research Labs · Bengaluru',
+      location: isKn ? (cp.generalInquiryLocation || 'Bengaluru, India · Flexible') : 'Bengaluru, India · Flexible',
+      type: isKn ? (cp.generalInquiryType || 'Fellowship / Technical Role') : 'Fellowship / Technical Role',
       desc: cp.spontaneousDesc || 'Spontaneous technical dossier directly to our founders and principal engineers.',
       skills: ['Computational Physics', 'RF & Radar', 'Edge Silicon', 'Embedded Systems'],
     })
@@ -453,7 +465,7 @@ export default function CareersPage({
       setIsSubmitting(false)
       setIsSubmitted(true)
       setApplicationRef(refId)
-      showToast(`Application submitted successfully! Ref #${refId}`, 'success')
+      showToast(isKn ? `${cp.toastSubmitted || 'Application submitted successfully! Ref #'}${refId}` : `Application submitted successfully! Ref #${refId}`, 'success')
     }, 900)
   }
 
@@ -491,19 +503,19 @@ export default function CareersPage({
                     onNavigateToHome()
                   }
                 }}
-                aria-label="Back to Previous Page"
+                aria-label={cp.backAria || "Back to Previous Page"}
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-300 group cursor-pointer shadow-lg hover:scale-105 active:scale-95 hover:border-white/40"
               >
                 <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
               </button>
             </div>
             <div className="relative inline-block py-1">
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-['Inter'] tracking-[0.03em] text-white uppercase leading-[1.08] select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
+              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white uppercase select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
                 {heroHeadline}
               </h1>
             </div>
 
-            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-['Inter'] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
               {heroSubtitle}
             </p>
           </div>
@@ -525,7 +537,7 @@ export default function CareersPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-950 leading-[1.05]">
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {cp.cultureTitle || 'How We Work'}
             </h2>
           </div>
@@ -576,7 +588,7 @@ export default function CareersPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-950 leading-[1.05]">
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {cp.benchesTitle || 'Life Inside UANDWE Labs'}
             </h2>
           </div>
@@ -630,7 +642,7 @@ export default function CareersPage({
         <AdminEditButton section="careers" field="items" label="Job Openings" />
         <div className="max-w-[1560px] mx-auto px-6 sm:px-12 lg:px-16">
           <div className="mb-6 sm:mb-8 md:mb-10 max-w-3xl">
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-950 leading-[1.05]">
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {cp.openingsTitle || 'Open Engineering Benches'}
             </h2>
           </div>
@@ -674,7 +686,7 @@ export default function CareersPage({
                       </span>
                       {job.exp && (
                         <span className="text-neutral-500">
-                          · Exp: {job.exp}
+                          · {cp.expLabel || 'Exp:'} {job.exp}
                         </span>
                       )}
                     </div>
@@ -740,7 +752,7 @@ export default function CareersPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-950 leading-[1.05]">
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {cp.benefitsTitle || 'The Fellowship Experience'}
             </h2>
           </div>
@@ -780,9 +792,9 @@ export default function CareersPage({
           section="careers"
           field="cta"
           label="General Inquiry CTA"
-          title={(typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.cta?.title) || cp.spontaneousTitle || 'Don’t See Your Exact Bench?'}
-          subtitle={(typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && (cmsCareers?.cta?.subtitle || cmsCareers?.cta?.desc)) || cp.spontaneousDesc || 'We are always looking for exceptional computational physicists, optical sensor designers, and low-level firmware hackers. Reach out directly to our founders.'}
-          buttonText={(typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.cta?.buttonText) || cp.spontaneousButton || 'Send General Technical Inquiry'}
+          title={isKn ? (cp.spontaneousTitle || 'Don’t See Your Exact Bench?') : ((typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.cta?.title) || cp.spontaneousTitle || 'Don’t See Your Exact Bench?')}
+          subtitle={isKn ? (cp.spontaneousDesc || 'We are always looking for exceptional computational physicists, optical sensor designers, and low-level firmware hackers. Reach out directly to our founders.') : ((typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && (cmsCareers?.cta?.subtitle || cmsCareers?.cta?.desc)) || cp.spontaneousDesc || 'We are always looking for exceptional computational physicists, optical sensor designers, and low-level firmware hackers. Reach out directly to our founders.')}
+          buttonText={isKn ? (cp.spontaneousButton || 'Send General Technical Inquiry') : ((typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.cta?.buttonText) || cp.spontaneousButton || 'Send General Technical Inquiry')}
           onButtonClick={handleOpenGeneralInquiry}
         />
       </div>
@@ -864,7 +876,7 @@ export default function CareersPage({
                     <div className="p-4 sm:p-5 bg-neutral-50 border border-black/10 rounded-2xl space-y-3 font-sans">
                       <div className="flex flex-wrap items-center justify-between text-xs font-mono text-neutral-500 gap-2">
                         <span className="px-2 py-0.5 rounded bg-black/5 text-neutral-700 font-semibold">{activeJob.division}</span>
-                        <span>{activeJob.location} {activeJob.exp ? `· Exp: ${activeJob.exp}` : ''}</span>
+                        <span>{activeJob.location} {activeJob.exp ? `· ${cp.expLabel || 'Exp:'} ${activeJob.exp}` : ''}</span>
                       </div>
                       {activeJob.desc && (
                         <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed font-sans">
@@ -874,7 +886,7 @@ export default function CareersPage({
                       {activeJob.responsibilities && activeJob.responsibilities.length > 0 && (
                         <div className="pt-2 border-t border-black/5">
                           <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 font-semibold block mb-1.5">
-                            Key Responsibilities:
+                            {cp.modal?.responsibilitiesLabel || 'Key Responsibilities:'}
                           </span>
                           <ul className="text-xs text-neutral-600 space-y-1 list-disc list-inside leading-relaxed">
                             {activeJob.responsibilities.map((r, i) => (
@@ -885,7 +897,7 @@ export default function CareersPage({
                       )}
                       {activeJob.qualification && (
                         <div className="pt-2 border-t border-black/5 text-xs text-neutral-700">
-                          <span className="font-semibold text-neutral-900 font-mono text-[11px] uppercase tracking-wider mr-1.5">Qualification:</span>
+                          <span className="font-semibold text-neutral-900 font-mono text-[11px] uppercase tracking-wider mr-1.5">{cp.modal?.qualificationLabel || 'Qualification:'}</span>
                           <span>{activeJob.qualification}</span>
                         </div>
                       )}
@@ -902,7 +914,7 @@ export default function CareersPage({
                           required
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          placeholder="e.g. Maya Lin"
+                          placeholder={cp.modal?.fullNamePlaceholder || "e.g. Maya Lin"}
                           className="w-full px-4 py-2.5 bg-neutral-50 focus:bg-white border border-neutral-300 focus:border-black rounded-xl text-sm outline-none transition-all"
                         />
                       </div>

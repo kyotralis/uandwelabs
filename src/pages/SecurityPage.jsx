@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ShieldCheck, Lock, Cpu, Server, Key, AlertTriangle, CheckCircle2, Mail, Terminal, FileCode } from 'lucide-react'
 import { useTranslation } from '../i18n'
 import { useCmsContent } from '../services/contentStore'
+import { getOutlookComposeUrl, openOutlookCompose } from '../utils/outlookMail'
 
 export default function SecurityPage({
   onNavigateToHome,
   onNavigateBack,
 }) {
   const { t } = useTranslation()
+  const sp = t.securityPage || {}
   const [activeSection, setActiveSection] = useState('philosophy')
   const [cmsTerms] = useCmsContent('termsOfService')
   const securityEmail = cmsTerms?.contact?.securityEmail || 'security@uandwelabs.com'
@@ -92,18 +94,17 @@ export default function SecurityPage({
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-mono uppercase tracking-wider text-neutral-300 mb-6">
             <ShieldCheck className="w-3.5 h-3.5 text-neutral-200" />
-            <span>INFRASTRUCTURE & PROTOCOL SECURITY · 2026</span>
+            <span>{sp.badge || 'INFRASTRUCTURE & PROTOCOL SECURITY · 2026'}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight uppercase leading-[1.08] mb-6">
-            Security & <br />
-            <span className="text-neutral-400">System Hardening.</span>
+            {sp.titleLine1 || 'Security &'} <br />
+            <span className="text-neutral-400">{sp.titleLine2 || 'System Hardening.'}</span>
           </h1>
 
           <p className="text-neutral-300 text-base sm:text-lg max-w-2xl leading-relaxed font-normal">
-            How UandWe Labs protects physical infrastructure, mathematical simulation pipelines, 
-            and assistive hardware through sovereign edge silicon, air-gapped cryptographic validation, 
-            and zero-trust engineering standards.
+            {sp.heroIntro ||
+              'How UandWe Labs protects physical infrastructure, mathematical simulation pipelines, and assistive hardware through sovereign edge silicon, air-gapped cryptographic validation, and zero-trust engineering standards.'}
           </p>
         </div>
       </section>
@@ -118,7 +119,7 @@ export default function SecurityPage({
           <aside className="lg:col-span-4 hidden lg:block">
             <div className="sticky top-28 p-6 rounded-2xl bg-neutral-50 border border-black/10">
               <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 block mb-4">
-                Security Sections
+                {sp.tocTitle || 'Security Sections'}
               </span>
               <ul className="space-y-1.5 text-sm">
                 {sections.map((sec) => (
@@ -141,11 +142,17 @@ export default function SecurityPage({
               <div className="mt-8 pt-6 border-t border-black/10">
                 <span className="text-[11px] font-mono text-neutral-400 block mb-2">Vulnerability Desk</span>
                 <a
-                  href="mailto:security@uandwelabs.com"
-                  className="inline-flex items-center gap-2 text-xs font-mono text-neutral-900 hover:text-black font-medium underline underline-offset-4"
+                  href={getOutlookComposeUrl(securityEmail)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    openOutlookCompose(securityEmail)
+                  }}
+                  className="inline-flex items-center gap-2 text-xs font-mono text-neutral-900 hover:text-black font-medium underline underline-offset-4 cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5" />
-                  <span>security@uandwelabs.com</span>
+                  <span>{securityEmail}</span>
                 </a>
               </div>
             </div>
@@ -328,7 +335,16 @@ export default function SecurityPage({
                 <p className="text-neutral-300">Bengaluru, Karnataka 560001, India</p>
                 <p className="pt-2">
                   Emergency Desk:{' '}
-                  <a href={`mailto:${securityEmail}`} className="text-white underline underline-offset-4">
+                  <a
+                    href={getOutlookComposeUrl(securityEmail)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      openOutlookCompose(securityEmail)
+                    }}
+                    className="text-white underline underline-offset-4 cursor-pointer"
+                  >
                     {securityEmail}
                   </a>
                 </p>

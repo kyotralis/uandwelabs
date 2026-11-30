@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { useTranslation } from '../i18n'
 import { useCmsContent } from '../services/contentStore'
 import AdminEditButton from './AdminEditButton'
@@ -33,17 +33,19 @@ const DEFAULT_PRINCIPLES = [
 
 export default function WhatWeBelieveSection() {
   const [hoveredIdx, setHoveredIdx] = useState(null)
+  const [cardHeight, setCardHeight] = useState(null)
+  const cardRefs = useRef([])
   const [cmsHome] = useCmsContent('home')
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const b = t.beliefs || {}
   const beliefsData = cmsHome?.beliefs || {}
 
-  // Priority 1: Direct title1 / title2 fields edited by user
-  let line1 = beliefsData.title1 || ''
-  let line2 = beliefsData.title2 || ''
+  // Priority 1: Direct title1 / title2 fields edited by user (bypassed when Kannada is active)
+  let line1 = isKn ? '' : (beliefsData.title1 || '')
+  let line2 = isKn ? '' : (beliefsData.title2 || '')
 
   // Priority 2: Full section title parsed into lines if title1/title2 not explicitly set
-  if (!line1 && !line2 && beliefsData.title) {
+  if (!isKn && !line1 && !line2 && beliefsData.title) {
     const cleanTitle = beliefsData.title.trim()
     if (cleanTitle.includes('\n')) {
       const parts = cleanTitle.split('\n')
@@ -71,7 +73,7 @@ export default function WhatWeBelieveSection() {
   }
 
   const principles = useMemo(() => {
-    if (cmsHome?.beliefs?.items && Array.isArray(cmsHome.beliefs.items) && cmsHome.beliefs.items.length > 0) {
+    if (!isKn && cmsHome?.beliefs?.items && Array.isArray(cmsHome.beliefs.items) && cmsHome.beliefs.items.length > 0) {
       return cmsHome.beliefs.items.map((item) => ({
         title: item.title,
         statement: item.statement || item.desc || '',
@@ -79,12 +81,43 @@ export default function WhatWeBelieveSection() {
       }))
     }
     return b.principles || DEFAULT_PRINCIPLES
-  }, [cmsHome?.beliefs?.items, b.principles])
+  }, [cmsHome?.beliefs?.items, b.principles, isKn])
+
+  // Equalize card heights on desktop so sticky cards never overtake/hide earlier cards while scrolling
+  useEffect(() => {
+    const syncHeights = () => {
+      if (typeof window === 'undefined' || window.innerWidth < 1024) {
+        setCardHeight(null)
+        return
+      }
+      const els = cardRefs.current.filter(Boolean)
+      if (els.length === 0) return
+      els.forEach((el) => {
+        el.style.height = 'auto'
+      })
+      const maxH = Math.ceil(Math.max(...els.map((el) => el.getBoundingClientRect().height)))
+      const resolved = maxH > 0 ? maxH : null
+      els.forEach((el) => {
+        el.style.height = resolved ? `${resolved}px` : ''
+      })
+      setCardHeight(resolved)
+    }
+
+    syncHeights()
+    const raf = requestAnimationFrame(syncHeights)
+    const timer = setTimeout(syncHeights, 250)
+    window.addEventListener('resize', syncHeights)
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(timer)
+      window.removeEventListener('resize', syncHeights)
+    }
+  }, [principles, isKn])
 
   return (
     <section
       id="beliefs"
-      className="relative w-full bg-[var(--site-bg)] text-slate-900 pt-8 sm:pt-10 lg:pt-12 pb-4 sm:pb-6 lg:pb-8 px-6 sm:px-12 lg:px-16 overflow-visible font-['Inter'] select-text"
+      className="relative w-full bg-[var(--site-bg)] text-slate-900 pt-12 sm:pt-[72px] lg:pt-[88px] pb-7 sm:pb-9 lg:pb-11 px-6 sm:px-12 lg:px-16 overflow-visible font-sans select-text"
     >
       <AdminEditButton section="home" field="beliefs" label="What We Believe" />
       {/* Subtle warm ambient glow in top-right corner */}
@@ -96,18 +129,18 @@ export default function WhatWeBelieveSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 sm:gap-16 lg:gap-20 items-start relative">
 
           {/* ================= LEFT COLUMN: STAYS VISIBLE & PINNED (STICKY) ================= */}
-          <div className="lg:col-span-5 lg:sticky lg:top-36 self-start">
+          <div className="lg:col-span-5 lg:sticky lg:top-32 self-start">
 
             {/* Main Prominent Section Title */}
             <div className="mb-2 sm:mb-3">
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] tracking-[0.03em] uppercase text-black leading-none select-text">
+              <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-black select-text ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-[0.03em] leading-none'}`}>
                 {line1}
               </h2>
             </div>
 
             {line2 && (
               <div className="mb-4 sm:mb-6">
-                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] tracking-[0.03em] uppercase text-black leading-none select-text">
+                <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-black select-text ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-[0.03em] leading-none'}`}>
                   {line2}
                 </h2>
               </div>
@@ -115,15 +148,17 @@ export default function WhatWeBelieveSection() {
 
             {/* Sub-headline */}
             <div className="mb-4 sm:mb-6">
-              <h3 className="text-xl sm:text-2xl lg:text-[28px] font-light text-slate-900 uppercase tracking-wide leading-snug select-text">
-                {beliefsData.subtitle || b.subtitle || 'Core Engineering Principles'}
+              <h3 className={`text-xl sm:text-2xl lg:text-[28px] font-light text-slate-900 uppercase leading-snug select-text ${isKn ? 'tracking-normal' : 'tracking-wide'}`}>
+                {isKn ? (b.subtitle || 'Core Engineering Principles') : (beliefsData.subtitle || b.subtitle || 'Core Engineering Principles')}
               </h3>
             </div>
 
             {/* Introductory Statement */}
             <div className="mb-6 sm:mb-8">
               <p className="text-base sm:text-lg text-slate-600 font-sans leading-relaxed max-w-md select-text">
-                {beliefsData.intro || beliefsData.desc || beliefsData.description || b.intro || 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE Labs, we build technology that endures.'}
+                {isKn
+                  ? (b.intro || 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE Labs, we build technology that endures.')
+                  : (beliefsData.intro || beliefsData.desc || beliefsData.description || b.intro || 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE Labs, we build technology that endures.')}
               </p>
             </div>
 
@@ -139,35 +174,39 @@ export default function WhatWeBelieveSection() {
               return (
                 <article
                   key={idx}
+                  ref={(el) => (cardRefs.current[idx] = el)}
                   onMouseEnter={() => setHoveredIdx(idx)}
                   onMouseLeave={() => setHoveredIdx(null)}
-                  className={`group sticky rounded-3xl sm:rounded-[32px] p-8 sm:p-11 lg:p-14 bg-white/95 backdrop-blur-xl border border-[var(--site-border)] shadow-[0_-6px_28px_rgba(0,0,0,0.04),0_24px_60px_rgba(0,0,0,0.09)] ring-1 ring-slate-900/5 transition-all duration-300 cursor-default ${isLast ? 'mb-0' : 'mb-24 sm:mb-32 lg:mb-40'
+                  className={`group sticky flex flex-col justify-between rounded-3xl sm:rounded-[32px] p-8 sm:p-11 lg:p-14 bg-white/95 backdrop-blur-xl border border-[var(--site-border)] shadow-[0_-6px_28px_rgba(0,0,0,0.04),0_24px_60px_rgba(0,0,0,0.09)] ring-1 ring-slate-900/5 transition-[background-color,border-color,box-shadow] duration-300 cursor-default ${isLast ? 'mb-0' : 'mb-24 sm:mb-32 lg:mb-40'
                     }`}
                   style={{
-                    top: `calc(7rem + ${idx * 20}px)`,
+                    top: `calc(8rem + ${idx * 20}px)`,
                     zIndex: 10 + idx,
+                    height: cardHeight ? `${cardHeight}px` : undefined,
                   }}
                 >
-                  {/* Title Bar without arrow or tag */}
-                  <div className="mb-5 sm:mb-6">
-                    <h3 className="text-2xl sm:text-3xl lg:text-[34px] font-medium tracking-tight text-slate-950 group-hover:text-black transition-colors">
-                      {item.title}
-                    </h3>
+                  <div>
+                    {/* Title Bar without arrow or tag */}
+                    <div className="mb-5 sm:mb-6">
+                      <h3 className={`text-2xl sm:text-3xl lg:text-[34px] font-medium text-slate-950 group-hover:text-black transition-colors ${isKn ? 'tracking-normal' : 'tracking-tight'}`}>
+                        {item.title}
+                      </h3>
+                    </div>
+
+                    {/* Prominent Large Typographic Statement */}
+                    {item.statement && (
+                      <p className={`text-xl sm:text-2xl lg:text-[27px] font-light text-slate-900 leading-[1.38] mb-5 sm:mb-6 transition-colors group-hover:text-slate-950 ${isKn ? 'tracking-normal' : 'tracking-[-0.015em]'}`}>
+                        {item.statement}
+                      </p>
+                    )}
+
+                    {/* Concise Contextual Elaboration */}
+                    {item.elaboration && (
+                      <p className="text-sm sm:text-base text-slate-500 leading-relaxed font-normal max-w-xl transition-colors group-hover:text-slate-700">
+                        {item.elaboration}
+                      </p>
+                    )}
                   </div>
-
-                  {/* Prominent Large Typographic Statement */}
-                  {item.statement && (
-                    <p className="text-xl sm:text-2xl lg:text-[27px] font-light text-slate-900 leading-[1.38] tracking-[-0.015em] mb-5 sm:mb-6 transition-colors group-hover:text-slate-950">
-                      {item.statement}
-                    </p>
-                  )}
-
-                  {/* Concise Contextual Elaboration */}
-                  {item.elaboration && (
-                    <p className="text-sm sm:text-base text-slate-500 leading-relaxed font-normal max-w-xl transition-colors group-hover:text-slate-700">
-                      {item.elaboration}
-                    </p>
-                  )}
 
                   {/* Expanding Orange Edge Accent */}
                   <div className="mt-8 sm:mt-10 h-[2px] w-12 bg-slate-200 group-hover:w-36 group-hover:bg-gradient-to-r group-hover:from-orange-500 group-hover:via-amber-400 group-hover:to-transparent transition-all duration-700 ease-out" />

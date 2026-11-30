@@ -76,6 +76,7 @@ export function ProductHero({
   onButtonClick,
   onBack,
 }) {
+  const { isKn } = useTranslation()
   return (
     <div className="relative w-full h-screen min-h-[600px] flex items-end pb-16 md:pb-20 lg:pb-24 pt-28 sm:pt-32 px-6 sm:px-12 lg:px-16 overflow-hidden">
       <div className="absolute inset-0 z-0 overflow-hidden bg-black">
@@ -108,7 +109,7 @@ export function ProductHero({
           {/* Hero title */}
           <motion.div initial="hidden" animate="visible" variants={fadeUpVariant}>
             <div className="relative inline-block py-1">
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-['Inter'] tracking-[0.03em] text-white uppercase leading-[1.08] select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
+              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white uppercase select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
                 {title}
               </h1>
             </div>
@@ -140,7 +141,7 @@ export function ProductHero({
 // ========================================================
 // 2. PRODUCT GALLERY (DYNAMIC RESPONSIVE MULTI-COLUMN)
 // ========================================================
-export function ProductGallery({ items = [], className = '' }) {
+export function ProductGallery({ items = [], topPadding = 'pt-7 sm:pt-9 lg:pt-11', className = '' }) {
   if (!items || items.length === 0) return null
   const [ref, inView] = useAnandaInView(220)
 
@@ -152,7 +153,7 @@ export function ProductGallery({ items = [], className = '' }) {
         : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'
 
   return (
-    <div ref={ref} className={`w-full pt-8 sm:pt-12 md:pt-14 pb-4 sm:pb-6 md:pb-8 overflow-hidden ${className}`}>
+    <div ref={ref} className={`w-full ${topPadding} pb-7 sm:pb-9 lg:pb-11 overflow-hidden ${className}`}>
       <div className={`grid ${gridClass} gap-8 lg:gap-10 w-full items-start`}>
         {items.map((item, idx) => {
           const isDark = idx % 2 === 0
@@ -207,7 +208,7 @@ export function ProductGallery({ items = [], className = '' }) {
 // ========================================================
 export function ProductArchitectureGrid({ title, features = [], className = '' }) {
   return (
-    <div className={`w-full py-6 sm:py-8 md:py-10 overflow-hidden ${className}`}>
+    <div className={`w-full py-7 sm:py-9 lg:py-11 overflow-hidden ${className}`}>
       <ScrollReveal y={50}>
         <div className="max-w-3xl mb-6 md:mb-8">
           <h2 className="text-3xl md:text-5xl font-normal tracking-tight text-neutral-900 uppercase">
@@ -249,12 +250,13 @@ export function ProductArchitectureGrid({ title, features = [], className = '' }
 //    Streamlined with unified ScrollReveal animation system
 // ========================================================
 export function ProductPillarsGrid({ title, pillars = [], className = '' }) {
+  const { isKn } = useTranslation()
   return (
-    <div className={`w-full py-6 sm:py-8 md:py-10 overflow-hidden ${className}`}>
+    <div className={`w-full pt-7 sm:pt-9 lg:pt-11 pb-12 sm:pb-[72px] lg:pb-[88px] overflow-hidden ${className}`}>
       {/* Section Header */}
       <ScrollReveal y={50}>
         <div className="max-w-3xl mb-6 md:mb-8">
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] tracking-tight text-neutral-900 uppercase leading-[1.08]">
+          <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans text-neutral-900 uppercase ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-tight leading-[1.08]'}`}>
             {title}
           </h2>
         </div>
@@ -276,10 +278,10 @@ export function ProductPillarsGrid({ title, pillars = [], className = '' }) {
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-normal tracking-tight text-neutral-900 group-hover:text-white transition-colors duration-500 mb-2">
+                  <h3 className={`text-2xl font-normal text-neutral-900 group-hover:text-white transition-colors duration-500 mb-2 ${isKn ? 'tracking-normal' : 'tracking-tight'}`}>
                     {pillar.title}
                   </h3>
-                  <p className="text-xs font-mono uppercase tracking-wider text-neutral-500 group-hover:text-neutral-400 transition-colors duration-500">
+                  <p className={`text-xs font-mono uppercase text-neutral-500 group-hover:text-neutral-400 transition-colors duration-500 ${isKn ? 'tracking-normal' : 'tracking-wider'}`}>
                     {pillar.tagline}
                   </p>
                 </div>
@@ -306,8 +308,9 @@ export function ProductDarkShowcase({
   cards = [],
   className = '',
 }) {
+  const { isKn } = useTranslation()
   return (
-    <div className={`w-full bg-black text-white py-10 sm:py-12 md:py-16 relative overflow-hidden ${className}`}>
+    <div className={`w-full bg-black text-white py-12 sm:py-[72px] lg:py-[88px] relative overflow-hidden ${className}`}>
       {/* Subtle Ambient Background Scrim with Grayscale Visual */}
       {backgroundImage && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -325,7 +328,7 @@ export function ProductDarkShowcase({
         {/* Section Header */}
         <ScrollReveal y={50}>
           <div className="mb-6 md:mb-8 pb-6 border-b border-white/10">
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-white leading-[1.08]">
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-white ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-tight leading-[1.08]'}`}>
               {title}
             </h2>
           </div>
@@ -341,7 +344,7 @@ export function ProductDarkShowcase({
               className="h-full"
             >
               <div className="bg-neutral-950/85 backdrop-blur-2xl border border-white/15 p-8 sm:p-10 flex flex-col justify-start hover:bg-white hover:border-white transition-all duration-500 group cursor-default h-full">
-                <h3 className="text-2xl sm:text-3xl font-normal text-white group-hover:text-black tracking-tight mb-4 transition-colors duration-500">
+                <h3 className={`text-2xl sm:text-3xl font-normal text-white group-hover:text-black mb-4 transition-colors duration-500 ${isKn ? 'tracking-normal leading-snug' : 'tracking-tight'}`}>
                   {card.title}
                 </h3>
                 <p className="text-sm sm:text-base text-neutral-400 group-hover:text-neutral-800 leading-relaxed font-normal transition-colors duration-500">
@@ -367,8 +370,9 @@ export function ProductPurposeStatement({
   description,
   className = '',
 }) {
+  const { isKn } = useTranslation()
   return (
-    <div className={`w-full py-10 sm:py-12 md:py-16 relative overflow-hidden bg-white text-neutral-900 group ${className}`}>
+    <div className={`w-full pt-12 sm:pt-[72px] lg:pt-[88px] pb-7 sm:pb-9 lg:pb-11 relative overflow-hidden bg-white text-neutral-900 group ${className}`}>
       {/* Subtle Ambient Background Scrim with Grayscale Imagery */}
       {backgroundImage && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -385,7 +389,7 @@ export function ProductPurposeStatement({
       <div className="px-6 sm:px-12 lg:px-16 max-w-[1560px] 2xl:max-w-[1840px] mx-auto w-full relative z-10 flex flex-col items-center justify-center">
         <ScrollReveal y={60}>
           <div className="max-w-4xl mx-auto text-center space-y-6 flex flex-col items-center">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-900 leading-[1.12] text-center">
+            <h2 className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-900 text-center ${isKn ? 'tracking-normal leading-[1.22]' : 'tracking-tight leading-[1.12]'}`}>
               <span className="block">{line1}</span>
               <span className="block">{line2}</span>
             </h2>
@@ -456,7 +460,7 @@ export function ProductConsultModal({
   departmentTitle = 'Hardware Engineering Operations',
   departmentSubtitle = 'Engineering & Clinical Architecture Desk',
 }) {
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const pm = t.productModal || {}
 
   // Determine whether modal belongs to dara, aura, or ananda
@@ -620,15 +624,15 @@ export function ProductConsultModal({
                       if (onClose) onClose()
                       const msg =
                         inferredProductKey === 'aura'
-                          ? 'Please sign in with your account to request an Aura technical pilot.'
+                          ? (isKn ? (pm.signInRequiredMsgAura || 'Please sign in with your account to request an Aura technical pilot.') : 'Please sign in with your account to request an Aura technical pilot.')
                           : inferredProductKey === 'ananda'
-                          ? 'Please sign in with your account to schedule a simulation consultation.'
-                          : 'Please sign in with your account to request a Dara demo.'
+                          ? (isKn ? (pm.signInRequiredMsgAnanda || 'Please sign in with your account to schedule a simulation consultation.') : 'Please sign in with your account to schedule a simulation consultation.')
+                          : (isKn ? (pm.signInRequiredMsgDara || 'Please sign in with your account to request a Dara demo.') : 'Please sign in with your account to request a Dara demo.')
                       openAuthModal({
-                        title: 'Sign In Required',
+                        title: isKn ? (pm.signInRequiredTitle || 'Sign In Required') : 'Sign In Required',
                         message: msg,
                         productKey: inferredProductKey || 'dara',
-                        actionText: 'Sign In / Register',
+                        actionText: isKn ? (pm.signInAction || 'Sign In / Register') : 'Sign In / Register',
                       })
                       return
                     }

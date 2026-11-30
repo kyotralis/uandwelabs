@@ -3,6 +3,11 @@ import { ArrowLeft, Mail } from 'lucide-react'
 import { useTranslation } from '../i18n'
 import { useCmsContent } from '../services/contentStore'
 import AdminEditButton from '../components/AdminEditButton'
+import {
+  getOutlookComposeUrl,
+  openOutlookCompose,
+  renderTextWithOutlookEmails,
+} from '../utils/outlookMail'
 
 export default function TermsPage({
   user,
@@ -20,7 +25,8 @@ export default function TermsPage({
   onNavigateToSecurity,
   onNavigateToTerms,
 }) {
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
+  const tp = t.termsPage || {}
   const [activeSection, setActiveSection] = useState('preamble')
   const [cmsTerms] = useCmsContent('termsOfService')
 
@@ -154,22 +160,28 @@ export default function TermsPage({
   ]
 
   const hero = cmsTerms?.hero || {}
-  const titleLine1 = hero.titleLine1 || 'Terms of'
-  const titleLine2 = hero.titleLine2 || 'Service & Enterprise Agreement.'
-  const heroIntro =
-    hero.intro ||
-    'These Terms of Service govern enterprise access, mathematical simulation engine licensing, hardware evaluation kits, edge physical AI nodes, and clinical research deployments provided by UandWe Labs Private Limited.'
+  const titleLine1 = isKn ? (tp.titleLine1 || 'Terms of') : (hero.titleLine1 || tp.titleLine1 || 'Terms of')
+  const titleLine2 = isKn ? (tp.titleLine2 || 'Service & Enterprise Agreement.') : (hero.titleLine2 || tp.titleLine2 || 'Service & Enterprise Agreement.')
+  const heroIntro = isKn
+    ? (tp.heroIntro || 'These Terms of Service govern enterprise access, mathematical simulation engine licensing, hardware evaluation kits, edge physical AI nodes, and clinical research deployments provided by UandWe Labs Private Limited.')
+    : (hero.intro ||
+        tp.heroIntro ||
+        'These Terms of Service govern enterprise access, mathematical simulation engine licensing, hardware evaluation kits, edge physical AI nodes, and clinical research deployments provided by UandWe Labs Private Limited.')
 
   const articles =
-    cmsTerms?.articles && Array.isArray(cmsTerms.articles) && cmsTerms.articles.length > 0
+    isKn && Array.isArray(tp.articles) && tp.articles.length > 0
+      ? tp.articles
+      : cmsTerms?.articles && Array.isArray(cmsTerms.articles) && cmsTerms.articles.length > 0
       ? cmsTerms.articles
       : fallbackArticles
 
   const contactData = cmsTerms?.legalDesk || cmsTerms?.contact || {}
   const contactEmail = contactData.contactEmail || cmsTerms?.contactEmail || 'legal@uandwelabs.com'
   const contactSecurityEmail = contactData.securityEmail || 'security@uandwelabs.com'
-  const contactLabel = contactData.label || 'Compliance Desk'
-  const deskDesc = contactData.deskDescription || 'Questions regarding master enterprise agreements (MSA) or custom hardware SLAs:'
+  const contactLabel = isKn ? (tp.contactLabel || 'Compliance Desk') : (contactData.label || tp.contactLabel || 'Compliance Desk')
+  const deskDesc = isKn
+    ? (tp.deskDesc || 'Questions regarding master enterprise agreements (MSA) or custom hardware SLAs:')
+    : (contactData.deskDescription || tp.deskDesc || 'Questions regarding master enterprise agreements (MSA) or custom hardware SLAs:')
 
   const scrollToClause = (id) => {
     setActiveSection(id)
@@ -268,8 +280,14 @@ export default function TermsPage({
                   {deskDesc}
                 </p>
                 <a
-                  href={`mailto:${contactEmail}`}
-                  className="inline-flex items-center gap-2 text-xs font-mono text-neutral-900 hover:text-black font-medium underline underline-offset-4"
+                  href={getOutlookComposeUrl(contactEmail)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    openOutlookCompose(contactEmail)
+                  }}
+                  className="inline-flex items-center gap-2 text-xs font-mono text-neutral-900 hover:text-black font-medium underline underline-offset-4 cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>{contactEmail}</span>
@@ -323,15 +341,33 @@ export default function TermsPage({
 
                   <div className="space-y-3 text-sm sm:text-[15px] text-neutral-600 leading-relaxed font-normal">
                     {paragraphs.map((p, pIdx) => (
-                      <p key={pIdx}>{p}</p>
+                      <p key={pIdx}>{renderTextWithOutlookEmails(p)}</p>
                     ))}
 
                     {bullets.length > 0 && (
                       <ul className="list-disc pl-6 space-y-2 text-neutral-700 pt-2">
                         {bullets.map((b, bIdx) => (
-                          <li key={bIdx}>{b}</li>
+                          <li key={bIdx}>{renderTextWithOutlookEmails(b)}</li>
                         ))}
                       </ul>
+                    )}
+
+                    {art.contactEmail && (
+                      <p className="pt-2 text-xs font-mono text-neutral-800">
+                        Email:{' '}
+                        <a
+                          href={getOutlookComposeUrl(art.contactEmail)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            openOutlookCompose(art.contactEmail)
+                          }}
+                          className="text-neutral-900 hover:text-black font-medium underline underline-offset-4 cursor-pointer"
+                        >
+                          {art.contactEmail}
+                        </a>
+                      </p>
                     )}
                   </div>
                 </article>

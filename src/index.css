@@ -1,14 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Noto+Sans+Kannada:wght@300..800&display=swap');
 @import "lenis/dist/lenis.css";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", sans-serif;
-  --font-serif: "Inter", sans-serif;
-  --font-display: "Inter", sans-serif;
-  --font-noto: "Inter", sans-serif;
-  --font-newsreader: "Inter", sans-serif;
-  --font-inter: "Inter", sans-serif;
+  --font-sans: "Inter", "Noto Sans Kannada", sans-serif;
+  --font-serif: "Inter", "Noto Sans Kannada", sans-serif;
+  --font-display: "Inter", "Noto Sans Kannada", sans-serif;
+  --font-noto: "Inter", "Noto Sans Kannada", sans-serif;
+  --font-newsreader: "Inter", "Noto Sans Kannada", sans-serif;
+  --font-inter: "Inter", "Noto Sans Kannada", sans-serif;
 
   --color-site-bg: var(--site-bg);
   --color-site-card: var(--site-card-bg);
@@ -19,7 +19,7 @@
 }
 
 :root {
-  font-family: "Inter", sans-serif;
+  font-family: "Inter", "Noto Sans Kannada", sans-serif;
 
   /* ========================================================================= */
   /* 🎨 GLOBAL WEBSITE THEME COLORS (CHANGE HERE TO UPDATE ACROSS ALL SECTIONS) */
@@ -39,11 +39,11 @@
 }
 
 html {
-  font-family: "Inter", sans-serif;
+  font-family: "Inter", "Noto Sans Kannada", sans-serif;
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: "Inter", "Noto Sans Kannada", sans-serif;
   margin: 0;
   min-height: 100vh;
   background-color: var(--site-bg);
@@ -57,7 +57,7 @@ button,
 input,
 select,
 textarea {
-  font-family: "Inter", sans-serif;
+  font-family: "Inter", "Noto Sans Kannada", sans-serif;
 }
 
 button,
@@ -78,7 +78,7 @@ div {
 }
 
 .font-mono {
-  font-family: "Inter", sans-serif;
+  font-family: "Inter", "Noto Sans Kannada", sans-serif;
 }
 
 /* Silky Hero Content Transition: Fast, hardware-accelerated 60fps fade */

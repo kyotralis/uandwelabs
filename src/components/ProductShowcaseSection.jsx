@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { CoverflowCarousel } from './ui/coverflow-carousel'
 import { VerticalCutReveal } from './ui/vertical-cut-reveal'
+import { useTranslation } from '../i18n'
 
 export default function ProductShowcaseSection({
   id,
@@ -20,6 +21,7 @@ export default function ProductShowcaseSection({
   extraControls = null,
   leftControls = null,
 }) {
+  const { isKn } = useTranslation()
   const [isVisible, setIsVisible] = useState(false)
   const sectionRef = useRef(null)
 
@@ -75,7 +77,7 @@ export default function ProductShowcaseSection({
     <section
       ref={sectionRef}
       id={id}
-      className={`relative w-full ${bgClassName} text-slate-900 pt-2 sm:pt-4 lg:pt-4 pb-6 sm:pb-8 lg:pb-8 px-4 sm:px-8 lg:px-16 overflow-hidden font-['Inter'] select-text`}
+      className={`relative w-full ${bgClassName} text-slate-900 py-7 sm:py-9 lg:py-11 px-4 sm:px-8 lg:px-16 overflow-hidden font-sans select-text`}
     >
       <div className="max-w-[1560px] 2xl:max-w-[1840px] w-full mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
@@ -90,12 +92,13 @@ export default function ProductShowcaseSection({
               </div>
             )}
 
-            {/* Main Prominent Product Title (Character-by-character Cut Reveal) */}
+            {/* Main Prominent Product Title (Word-by-word for Kannada conjuncts, Character-by-character for Latin) */}
             <div className="mb-3 sm:mb-4">
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] tracking-[0.03em] uppercase text-black leading-none select-text">
+              <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-black leading-none select-text ${isKn ? 'tracking-normal' : 'tracking-[0.03em]'}`}>
                 <VerticalCutReveal
-                  splitBy="characters"
-                  staggerDuration={0.035}
+                  key={`${isKn ? 'kn' : 'en'}-title-${title}`}
+                  splitBy={isKn ? 'words' : 'characters'}
+                  staggerDuration={isKn ? 0.08 : 0.035}
                   staggerFrom="first"
                   inView={isVisible}
                   transition={{
@@ -111,8 +114,9 @@ export default function ProductShowcaseSection({
 
             {/* Sub-headline (Word-by-word Cut Reveal) */}
             <div className="mb-4 sm:mb-6">
-              <h3 className="text-xl sm:text-2xl lg:text-[28px] font-light text-slate-900 uppercase tracking-wide leading-snug select-text">
+              <h3 className={`text-xl sm:text-2xl lg:text-[28px] font-light text-slate-900 uppercase leading-snug select-text ${isKn ? 'tracking-normal' : 'tracking-wide'}`}>
                 <VerticalCutReveal
+                  key={`${isKn ? 'kn' : 'en'}-sub-${subtitle}`}
                   splitBy="words"
                   staggerDuration={0.08}
                   staggerFrom="first"
@@ -155,6 +159,7 @@ export default function ProductShowcaseSection({
             <div>
               <p className="text-base sm:text-lg text-slate-600 font-sans leading-relaxed select-text max-w-md">
                 <VerticalCutReveal
+                  key={`${isKn ? 'kn' : 'en'}-desc-${description}`}
                   splitBy="words"
                   staggerDuration={0.015}
                   staggerFrom="first"
@@ -184,9 +189,9 @@ export default function ProductShowcaseSection({
                 <button
                   type="button"
                   onClick={handleNextSectionClick}
-                  className="inline-flex items-center gap-3.5 sm:gap-4 group cursor-pointer font-['Inter'] select-none active:scale-[0.98] transition-all duration-150"
+                  className="inline-flex items-center gap-3.5 sm:gap-4 group cursor-pointer font-sans select-none active:scale-[0.98] transition-all duration-150"
                 >
-                  <span className="text-xs sm:text-[13px] font-semibold tracking-[0.18em] uppercase text-slate-900 group-hover:text-black transition-colors">
+                  <span className={`text-xs sm:text-[13px] font-semibold uppercase text-slate-900 group-hover:text-black transition-colors ${isKn ? 'tracking-normal' : 'tracking-[0.18em]'}`}>
                     {buttonText}
                   </span>
                   <div className="h-[1.5px] w-10 sm:w-14 bg-slate-300 group-hover:w-16 sm:group-hover:w-20 group-hover:bg-black transition-all duration-300" />

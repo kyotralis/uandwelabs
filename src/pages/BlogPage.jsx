@@ -34,7 +34,7 @@ export default function BlogPage({
   onNavigateToSecurity,
   onNavigateToTerms,
 }) {
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const bp = t.blogsPage || {}
 
   const [selectedCategory, setSelectedCategory] = useState('all')
@@ -113,11 +113,19 @@ export default function BlogPage({
   // Localized and CMS articles list
   const [cmsBlogs] = useCmsContent('blogs')
   const articles = useMemo(() => {
+    if (isKn && Array.isArray(bp.articles) && bp.articles.length > 0) {
+      const cmsList = Array.isArray(cmsBlogs) ? cmsBlogs : []
+      return bp.articles.map((art, idx) => ({
+        ...art,
+        image: art.image || cmsList[idx]?.image || cmsList[idx]?.coverImage,
+        coverImage: art.coverImage || cmsList[idx]?.coverImage || cmsList[idx]?.image,
+      }))
+    }
     if (cmsBlogs && Array.isArray(cmsBlogs) && cmsBlogs.length > 0) {
       return cmsBlogs
     }
     return bp.articles || []
-  }, [cmsBlogs, bp.articles])
+  }, [cmsBlogs, bp.articles, isKn])
 
   // Filtered articles based on category pill & search query
   const filteredArticles = useMemo(() => {
@@ -260,20 +268,20 @@ export default function BlogPage({
               <button
                 type="button"
                 onClick={handleBack}
-                aria-label="Back to Previous Page"
+                aria-label={bp.modal?.backAria || "Back to Previous Page"}
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-300 group cursor-pointer shadow-lg hover:scale-105 active:scale-95 hover:border-white/40"
               >
                 <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
               </button>
             </div>
             <div className="relative inline-block py-1">
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-['Inter'] tracking-[0.03em] text-white uppercase leading-[1.08] select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
+              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white uppercase select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
                 {bp.heroTitle?.line1 || 'Stories & Breakthroughs.'} <br />
                 <span className="text-white">{bp.heroTitle?.line2 || 'Where Ideas Become Real.'}</span>
               </h1>
             </div>
 
-            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-['Inter'] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
               {bp.heroSubtitle ||
                 'Notes, design thinking, and engineering breakdowns from our team — exploring environmental physics, autonomous edge silicon, and assistive human care.'}
             </p>
@@ -607,37 +615,37 @@ export default function BlogPage({
                     })
                   ) : (
                     <>
-                      <h3 className="text-xl sm:text-2xl font-normal text-neutral-900 tracking-tight uppercase pt-4 border-t border-black/10">
-                        1. The Architectural & Computational Problem
+                      <h3 className={`text-xl sm:text-2xl font-normal text-neutral-900 uppercase pt-4 border-t border-black/10 ${isKn ? 'tracking-normal' : 'tracking-tight'}`}>
+                        {bp.modal?.sec1Title || '1. The Architectural & Computational Problem'}
                       </h3>
                       <p>
-                        Traditional engineering workflows separate schematic design from environmental validation. Structural and masterplanning teams must submit CAD assets to third-party consultants, wait days or weeks for computational fluid dynamics (CFD) convergence, and discover aerodynamic buffeting or solar glare penalties only after architectural envelopes are finalized.
+                        {bp.modal?.sec1P1 || 'Traditional engineering workflows separate schematic design from environmental validation. Structural and masterplanning teams must submit CAD assets to third-party consultants, wait days or weeks for computational fluid dynamics (CFD) convergence, and discover aerodynamic buffeting or solar glare penalties only after architectural envelopes are finalized.'}
                       </p>
                       <p>
-                        At UandWe Labs, we treat physics as an interactive design material rather than an afterthought. By executing deterministic mathematical models directly on hardware cache and client WebGL shaders, our platforms eliminate server queues entirely.
+                        {bp.modal?.sec1P2 || 'At UandWe Labs, we treat physics as an interactive design material rather than an afterthought. By executing deterministic mathematical models directly on hardware cache and client WebGL shaders, our platforms eliminate server queues entirely.'}
                       </p>
 
-                      <h3 className="text-xl sm:text-2xl font-normal text-neutral-900 tracking-tight uppercase pt-4 border-t border-black/10">
-                        2. Mathematical Architecture & Hardware Optimization
+                      <h3 className={`text-xl sm:text-2xl font-normal text-neutral-900 uppercase pt-4 border-t border-black/10 ${isKn ? 'tracking-normal' : 'tracking-tight'}`}>
+                        {bp.modal?.sec2Title || '2. Mathematical Architecture & Hardware Optimization'}
                       </h3>
                       <p>
-                        Whether porting 2D Saint-Venant shallow water equations across high-resolution LiDAR Digital Elevation Models, or running INT8 quantized neural pipelines directly in hardened optical sensor nodes at 180 km/h, the principle remains constant: zero cloud latency, zero drift, and absolute sovereignty.
+                        {bp.modal?.sec2P1 || 'Whether porting 2D Saint-Venant shallow water equations across high-resolution LiDAR Digital Elevation Models, or running INT8 quantized neural pipelines directly in hardened optical sensor nodes at 180 km/h, the principle remains constant: zero cloud latency, zero drift, and absolute sovereignty.'}
                       </p>
 
                       <div className="p-6 sm:p-8 rounded-2xl bg-neutral-900 text-white my-6">
                         <p className="text-base sm:text-lg font-normal leading-relaxed italic">
-                          "True innovation is not adding more complexity or requiring continuous cloud telemetry. It is the disciplined reduction of latency until computing feels like natural physical reality."
+                          {bp.modal?.manifestoQuote || '"True innovation is not adding more complexity or requiring continuous cloud telemetry. It is the disciplined reduction of latency until computing feels like natural physical reality."'}
                         </p>
-                        <span className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mt-3">
-                          — UandWe Labs Architecture Manifesto
+                        <span className={`block text-xs font-mono uppercase text-neutral-400 mt-3 ${isKn ? 'tracking-normal' : 'tracking-wider'}`}>
+                          {bp.modal?.manifestoAuthor || '— UandWe Labs Architecture Manifesto'}
                         </span>
                       </div>
 
-                      <h3 className="text-xl sm:text-2xl font-normal text-neutral-900 tracking-tight uppercase pt-4 border-t border-black/10">
-                        3. Field Results & Practical Deployment
+                      <h3 className={`text-xl sm:text-2xl font-normal text-neutral-900 uppercase pt-4 border-t border-black/10 ${isKn ? 'tracking-normal' : 'tracking-tight'}`}>
+                        {bp.modal?.sec3Title || '3. Field Results & Practical Deployment'}
                       </h3>
                       <p>
-                        Through active deployments across commercial high-rises, residential hillside estates, and municipal perimeter perimeters, our hardware and software systems deliver measurable performance gains: 42% HVAC equipment reduction, sub-300ms contactless fall detection, and zero false alerts on high-speed transit corridors.
+                        {bp.modal?.sec3P1 || 'Through active deployments across commercial high-rises, residential hillside estates, and municipal perimeter perimeters, our hardware and software systems deliver measurable performance gains: 42% HVAC equipment reduction, sub-300ms contactless fall detection, and zero false alerts on high-speed transit corridors.'}
                       </p>
                     </>
                   )}
@@ -668,9 +676,9 @@ export default function BlogPage({
                         onNavigateToAura()
                       }
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-black hover:bg-neutral-800 text-white font-mono text-xs uppercase tracking-wider rounded-full transition-colors cursor-pointer"
+                    className={`inline-flex items-center justify-center gap-2 px-6 py-3 bg-black hover:bg-neutral-800 text-white font-mono text-xs uppercase rounded-full transition-colors cursor-pointer ${isKn ? 'tracking-normal' : 'tracking-wider'}`}
                   >
-                    <span>Explore Platform</span>
+                    <span>{bp.modal?.explorePlatform || 'Explore Platform'}</span>
                     <ArrowRight size={14} />
                   </button>
                 </div>

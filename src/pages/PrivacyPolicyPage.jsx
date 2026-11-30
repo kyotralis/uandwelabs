@@ -3,6 +3,11 @@ import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react'
 import { useTranslation } from '../i18n'
 import { useCmsContent } from '../services/contentStore'
 import AdminEditButton from '../components/AdminEditButton'
+import {
+  getOutlookComposeUrl,
+  openOutlookCompose,
+  renderTextWithOutlookEmails,
+} from '../utils/outlookMail'
 
 export default function PrivacyPolicyPage({
 
@@ -10,7 +15,8 @@ export default function PrivacyPolicyPage({
   onNavigateBack,
 
 }) {
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
+  const pp = t.privacyPage || {}
   const [activeSection, setActiveSection] = useState('principles')
   const [cmsPrivacy] = useCmsContent('privacyPolicy')
 
@@ -105,20 +111,24 @@ export default function PrivacyPolicyPage({
   ]
 
   const hero = cmsPrivacy?.hero || {}
-  const titleLine1 = hero.titleLine1 || 'Privacy Policy &'
-  const titleLine2 = hero.titleLine2 || 'Data Sovereignty.'
-  const heroIntro =
-    hero.intro ||
-    'At UandWe Labs, privacy is an engineering invariant, not a legal afterthought. We design edge physical AI, contactless senior care radar, and microclimate solvers that operate with uncompromising personal dignity and zero unnecessary cloud data egress.'
+  const titleLine1 = isKn ? (pp.titleLine1 || 'Privacy Policy &') : (hero.titleLine1 || pp.titleLine1 || 'Privacy Policy &')
+  const titleLine2 = isKn ? (pp.titleLine2 || 'Data Sovereignty.') : (hero.titleLine2 || pp.titleLine2 || 'Data Sovereignty.')
+  const heroIntro = isKn
+    ? (pp.heroIntro || 'At UandWe Labs, privacy is an engineering invariant, not a legal afterthought. We design edge physical AI, contactless senior care radar, and microclimate solvers that operate with uncompromising personal dignity and zero unnecessary cloud data egress.')
+    : (hero.intro ||
+        pp.heroIntro ||
+        'At UandWe Labs, privacy is an engineering invariant, not a legal afterthought. We design edge physical AI, contactless senior care radar, and microclimate solvers that operate with uncompromising personal dignity and zero unnecessary cloud data egress.')
 
   const sections =
-    cmsPrivacy?.sections && Array.isArray(cmsPrivacy.sections) && cmsPrivacy.sections.length > 0
+    isKn && Array.isArray(pp.sections) && pp.sections.length > 0
+      ? pp.sections
+      : cmsPrivacy?.sections && Array.isArray(cmsPrivacy.sections) && cmsPrivacy.sections.length > 0
       ? cmsPrivacy.sections
       : fallbackSections
 
   const contactData = cmsPrivacy?.contact || {}
   const contactEmail = contactData.contactEmail || cmsPrivacy?.contactEmail || 'privacy@uandwelabs.com'
-  const contactLabel = contactData.label || 'Direct Inquiry'
+  const contactLabel = isKn ? (pp.contactLabel || 'Direct Inquiry') : (contactData.label || pp.contactLabel || 'Direct Inquiry')
 
   const scrollToClause = (id) => {
     setActiveSection(id)
@@ -175,7 +185,7 @@ export default function PrivacyPolicyPage({
           <aside className="lg:col-span-4 hidden lg:block">
             <div className="sticky top-28 p-6 rounded-2xl bg-neutral-50 border border-black/10">
               <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 block mb-4">
-                Policy Navigation
+                {pp.tocTitle || 'Policy Navigation'}
               </span>
               <ul className="space-y-1.5 text-sm">
                 {sections.map((sec, idx) => {
@@ -214,8 +224,14 @@ export default function PrivacyPolicyPage({
                   />
                 </div>
                 <a
-                  href={`mailto:${contactEmail}`}
-                  className="inline-flex items-center gap-2 text-xs font-mono text-neutral-900 hover:text-black font-medium underline underline-offset-4"
+                  href={getOutlookComposeUrl(contactEmail)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    openOutlookCompose(contactEmail)
+                  }}
+                  className="inline-flex items-center gap-2 text-xs font-mono text-neutral-900 hover:text-black font-medium underline underline-offset-4 cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>{contactEmail}</span>
@@ -248,6 +264,8 @@ export default function PrivacyPolicyPage({
                 ? sec.content.split('\n\n').filter(Boolean)
                 : [sec.content].filter(Boolean)
 
+              const sectionEmail = sec.contactEmail || contactEmail
+
               return (
                 <article
                   key={secId}
@@ -263,7 +281,7 @@ export default function PrivacyPolicyPage({
 
                   {paragraphs.map((p, pIdx) => (
                     <p key={pIdx} className="text-sm sm:text-base text-neutral-600">
-                      {p}
+                      {renderTextWithOutlookEmails(p)}
                     </p>
                   ))}
 
@@ -272,7 +290,7 @@ export default function PrivacyPolicyPage({
                       {bullets.map((b, bIdx) => (
                         <div key={bIdx} className="flex items-start gap-2.5">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                          <span>{b}</span>
+                          <span>{renderTextWithOutlookEmails(b)}</span>
                         </div>
                       ))}
                     </div>
@@ -286,10 +304,16 @@ export default function PrivacyPolicyPage({
                       <p className="pt-2">
                         Email:{' '}
                         <a
-                          href={`mailto:${sec.contactEmail || contactEmail}`}
-                          className="text-white underline underline-offset-4"
+                          href={getOutlookComposeUrl(sectionEmail)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            openOutlookCompose(sectionEmail)
+                          }}
+                          className="text-white underline underline-offset-4 cursor-pointer"
                         >
-                          {sec.contactEmail || contactEmail}
+                          {sectionEmail}
                         </a>
                       </p>
                     </div>

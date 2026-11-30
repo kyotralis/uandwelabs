@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { ArrowRight } from 'lucide-react'
 import MorphGallery from './ui/morph-gallery'
 import HeroHeading from './ui/HeroHeading'
 import { HERO_AUTOPLAY_DURATION } from '../constants/hero'
 import { useTranslation } from '../i18n'
 import { useCmsContent } from '../services/contentStore'
 import AdminEditButton from './AdminEditButton'
+import { auraSmartCityHero, resolveAuraImage } from '../constants/auraImages'
 
 // Hero Slides: Company Vision & Product Engineering (Order: Ananda -> Dara -> Aura)
 const HERO_SLIDES = [
@@ -39,8 +39,8 @@ const HERO_SLIDES = [
   {
     id: 'tomorrow-starts-today',
     category: 'Physical AI & Edge Vision',
-    src: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433117/uandwelabs/cms/aura_2_1795433115192.jpg',
-    thumb: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433117/uandwelabs/cms/aura_2_1795433115192.jpg',
+    src: auraSmartCityHero,
+    thumb: auraSmartCityHero,
     alt: 'Tomorrow Starts with What We Build Today - Aura Physical AI & Autonomous Edge Vision',
     headline: 'Tomorrow Starts with What We Build Today.',
     tagline: 'Products with a clear purpose',
@@ -85,7 +85,7 @@ export default function Hero({
   }, [])
 
   const [cmsHome] = useCmsContent('home')
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
 
   const rawSlides = useMemo(() => {
     if (cmsHome?.heroSlides && Array.isArray(cmsHome.heroSlides) && cmsHome.heroSlides.length > 0) {
@@ -95,15 +95,21 @@ export default function Hero({
   }, [cmsHome?.heroSlides])
 
   const localizedSlides = useMemo(() => {
-    return rawSlides.map((slide, idx) => ({
-      ...slide,
-      category: slide.category || t.hero?.slides?.[idx]?.category,
-      headline: slide.headline || t.hero?.slides?.[idx]?.headline,
-      tagline: slide.tagline || t.hero?.slides?.[idx]?.tagline,
-      subtitle: slide.subtitle || t.hero?.slides?.[idx]?.subtitle,
-      ctaText: slide.ctaText || t.hero?.slides?.[idx]?.ctaText,
-    }))
-  }, [rawSlides, t])
+    return rawSlides.map((slide, idx) => {
+      const tr = t.hero?.slides?.[idx] || {}
+      const isAuraHeroSlide = slide.id === 'tomorrow-starts-today' || idx === 2
+      return {
+        ...slide,
+        src: isAuraHeroSlide ? resolveAuraImage(slide.src, auraSmartCityHero) : slide.src,
+        thumb: isAuraHeroSlide ? resolveAuraImage(slide.thumb || slide.src, auraSmartCityHero) : slide.thumb,
+        category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
+        headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
+        tagline: isKn ? (tr.tagline || slide.tagline) : (slide.tagline || tr.tagline),
+        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
+        ctaText: isKn ? (tr.ctaText || slide.ctaText) : (slide.ctaText || tr.ctaText),
+      }
+    })
+  }, [rawSlides, t, isKn])
 
   const currentSlide = localizedSlides[slideIndex] || localizedSlides[0]
 
@@ -188,33 +194,9 @@ export default function Hero({
               <HeroHeading text={currentSlide.headline} />
 
               {/* Subtitle Paragraph: Staggered Soft Blur & Rise */}
-              <p className="animate-hero-subtitle mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-['Inter'] min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+              <p className="animate-hero-subtitle mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                 {currentSlide.subtitle}
               </p>
-
-              {/* Action Button: Staggered Slide In */}
-              <div className="animate-hero-cta mt-6 sm:mt-8">
-                <a
-                  href={`#${currentSlide.targetId}`}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    document.getElementById(currentSlide.targetId)?.scrollIntoView({ behavior: 'smooth' })
-                  }}
-                  className="inline-flex items-center gap-4 group cursor-pointer font-['Inter'] active:scale-[0.98] transition-transform duration-150"
-                >
-                  <span className="text-[11.5px] font-semibold tracking-[0.2em] uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm">
-                    {currentSlide.ctaText}
-                  </span>
-
-                  {/* Horizontal Extension Line */}
-                  <div className="h-[1.5px] w-12 sm:w-16 bg-white/70 group-hover:w-20 sm:group-hover:w-24 transition-all duration-300" />
-
-                  {/* Circular Arrow Button */}
-                  <div className="w-8 h-8 rounded-full border border-white/60 bg-white/10 backdrop-blur-sm flex items-center justify-center group-hover:border-white group-hover:bg-white group-hover:text-black transition-all duration-300 shadow-sm text-white">
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </a>
-              </div>
 
             </div>
 

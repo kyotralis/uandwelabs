@@ -13,7 +13,7 @@ export default function CommonCta({
   label = 'Call to Action',
 }) {
   return (
-    <div className={`relative w-full pt-8 sm:pt-12 md:pt-16 pb-14 sm:pb-20 md:pb-24 overflow-visible ${className}`}>
+    <div className={`relative w-full pt-7 sm:pt-9 lg:pt-11 pb-12 sm:pb-[72px] lg:pb-[88px] overflow-visible ${className}`}>
       {section && <AdminEditButton section={section} field={field} label={label} />}
       <div className="max-w-[1560px] 2xl:max-w-[1840px] mx-auto px-4 sm:px-8 lg:px-16">
         <ScrollReveal y={60}>

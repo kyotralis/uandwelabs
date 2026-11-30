@@ -9,6 +9,16 @@ import { useCmsContent } from '../services/contentStore'
 import { openAuthModal } from '../utils/authPrompt'
 import { isUserAuthorizedForProduct } from '../utils/accountManager'
 import {
+  auraExpresswayLpr,
+  auraSmartCityHero,
+  auraHighwayLprLanes,
+  auraPerimeterMesh,
+  auraMetroDuskAvenue,
+  auraTrafficAvenuePole,
+  auraPerimeterSunrise,
+  resolveAuraImage,
+} from '../constants/auraImages'
+import {
   ProductGallery,
   ProductArchitectureGrid,
   ProductPillarsGrid,
@@ -25,8 +35,8 @@ export const AURA_HERO_SLIDES = [
   {
     id: 'highway-lpr',
     category: 'Autonomous Highway Edge Vision',
-    src: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433117/uandwelabs/cms/aura_2_1795433115192.jpg',
-    thumb: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433117/uandwelabs/cms/aura_2_1795433115192.jpg',
+    src: auraHighwayLprLanes,
+    thumb: auraHighwayLprLanes,
     alt: 'Aura LPR - Multilane Expressway Vehicle Perception & License Plate Recognition',
     headline: 'Physical AI. Silicon at the Edge.',
     subtitle:
@@ -36,8 +46,8 @@ export const AURA_HERO_SLIDES = [
   {
     id: 'perimeter-mesh',
     category: 'Critical Infrastructure Defense',
-    src: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433121/uandwelabs/cms/aura_sentinel_ladybug_1795433118929.jpg',
-    thumb: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433121/uandwelabs/cms/aura_sentinel_ladybug_1795433118929.jpg',
+    src: auraPerimeterMesh,
+    thumb: auraPerimeterMesh,
     alt: 'Aura Sentinel - 350M Coordinated Perimeter Mesh & Threat Tracking',
     headline: 'Coordinated Perimeter Mesh.',
     subtitle:
@@ -47,8 +57,8 @@ export const AURA_HERO_SLIDES = [
   {
     id: 'campus-checkpoint',
     category: 'Mission-Critical Access Intelligence',
-    src: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433123/uandwelabs/cms/aura_vision_ladybug_1795433121288.jpg',
-    thumb: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433123/uandwelabs/cms/aura_vision_ladybug_1795433121288.jpg',
+    src: auraMetroDuskAvenue,
+    thumb: auraMetroDuskAvenue,
     alt: 'Aura Biomimetic Node - Ladybug-Inspired Autonomous Edge Vision Sensor',
     headline: 'Air-Gapped Autonomous Vision.',
     subtitle:
@@ -62,12 +72,12 @@ export const AURA_HERO_SLIDES = [
 // ==========================================
 const AURA_GALLERY = [
   {
-    image: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433117/uandwelabs/cms/aura_2_1795433115192.jpg',
+    image: auraTrafficAvenuePole,
     title: 'Multilane Highway LPR',
     desc: 'Real-time optical character and vehicle identification at speeds up to 180 km/h with sub-millisecond precision.',
   },
   {
-    image: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433121/uandwelabs/cms/aura_sentinel_ladybug_1795433118929.jpg',
+    image: auraPerimeterSunrise,
     title: '350M Perimeter Mesh',
     desc: 'Multi-camera spatial target handoff detects and tracks perimeter vectors across 350 meters with zero blind spots.',
   },
@@ -174,7 +184,7 @@ export default function AuraPage({
   onNavigateToTerms,
 }) {
   const [cmsAura] = useCmsContent('aura')
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const ap = t.auraPage || {}
 
   const [modalOpen, setModalOpen] = useState(false)
@@ -190,14 +200,27 @@ export default function AuraPage({
       ? cmsAura.heroSlides
       : AURA_HERO_SLIDES
 
-    return base.map((slide, idx) => ({
-      ...slide,
-      headline: slide.headline || ap.heroSlides?.[idx]?.headline,
-      category: slide.category || ap.heroSlides?.[idx]?.category,
-      subtitle: slide.subtitle || ap.heroSlides?.[idx]?.subtitle,
-      ctaText: slide.ctaText || ap.heroSlides?.[idx]?.ctaText,
-    }))
-  }, [cmsAura?.heroSlides, ap.heroSlides])
+    const forbiddenHero = [
+      ['aura-expressway-lpr'],
+      [],
+      ['aura-metro-boulevard', 'aura-smart-city-intersection'],
+    ]
+
+    return base.map((slide, idx) => {
+      const tr = ap.heroSlides?.[idx] || {}
+      const fallbackSlideImg = AURA_HERO_SLIDES[idx % AURA_HERO_SLIDES.length]?.src || auraHighwayLprLanes
+      const blocked = forbiddenHero[idx] || []
+      return {
+        ...slide,
+        src: resolveAuraImage(slide.src, fallbackSlideImg, blocked),
+        thumb: resolveAuraImage(slide.thumb || slide.src, fallbackSlideImg, blocked),
+        headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
+        category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
+        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
+        ctaText: isKn ? (tr.ctaText || slide.ctaText) : (slide.ctaText || tr.ctaText),
+      }
+    })
+  }, [cmsAura?.heroSlides, ap.heroSlides, isKn])
 
   const handleHeroReady = () => {
     auraHeroRevealedOnce = true
@@ -234,15 +257,28 @@ export default function AuraPage({
 
   // Localized data structures
   const gallery = useMemo(() => {
-    const rawList = (cmsAura?.gallery && Array.isArray(cmsAura.gallery) && cmsAura.gallery.length > 0)
+    const cmsList = (cmsAura?.gallery && Array.isArray(cmsAura.gallery) && cmsAura.gallery.length > 0)
       ? cmsAura.gallery
-      : (ap.gallery || AURA_GALLERY)
+      : AURA_GALLERY
+    const knList = ap.gallery || []
+    const rawList = isKn
+      ? (knList.length > 0
+          ? knList.map((item, idx) => ({ ...item, image: cmsList[idx]?.src || cmsList[idx]?.image || AURA_GALLERY[idx]?.image }))
+          : cmsList)
+      : ((cmsAura?.gallery && Array.isArray(cmsAura.gallery) && cmsAura.gallery.length > 0) ? cmsAura.gallery : (ap.gallery || AURA_GALLERY))
     const list = rawList.filter((item) => !item.title?.toLowerCase().includes('biomimetic'))
-    return list.map((item, idx) => ({
-      ...item,
-      image: item.src || item.image || AURA_GALLERY[idx]?.image,
-    }))
-  }, [cmsAura?.gallery, ap.gallery])
+    const forbiddenGallery = [
+      ['aura-highway-lpr-lanes', 'aura-expressway-lpr'],
+      ['aura-perimeter-mesh'],
+    ]
+    return list.map((item, idx) => {
+      const fallbackImg = AURA_GALLERY[idx % AURA_GALLERY.length]?.image || auraTrafficAvenuePole
+      return {
+        ...item,
+        image: resolveAuraImage(item.image || item.src, fallbackImg, forbiddenGallery[idx] || []),
+      }
+    })
+  }, [cmsAura?.gallery, ap.gallery, isKn])
 
   const features = useMemo(() => {
     const icons = [
@@ -253,7 +289,7 @@ export default function AuraPage({
       <Shield key="c5" size={24} strokeWidth={1.5} />,
       <Lock key="c6" size={24} strokeWidth={1.5} />,
     ]
-    if (cmsAura?.features && Array.isArray(cmsAura.features) && cmsAura.features.length > 0) {
+    if (!isKn && cmsAura?.features && Array.isArray(cmsAura.features) && cmsAura.features.length > 0) {
       return cmsAura.features.map((item, idx) => ({
         ...item,
         icon: icons[idx % icons.length],
@@ -264,7 +300,7 @@ export default function AuraPage({
       ...item,
       icon: icons[idx] || RAW_AURA_FEATURES[idx]?.icon,
     }))
-  }, [cmsAura?.features, ap.features])
+  }, [cmsAura?.features, ap.features, isKn])
 
   const pillars = useMemo(() => {
     const icons = [
@@ -273,7 +309,7 @@ export default function AuraPage({
       <ShieldCheck key="p3" size={24} strokeWidth={1.5} />,
       <Lock key="p4" size={24} strokeWidth={1.5} />,
     ]
-    if (cmsAura?.pillars && Array.isArray(cmsAura.pillars) && cmsAura.pillars.length > 0) {
+    if (!isKn && cmsAura?.pillars && Array.isArray(cmsAura.pillars) && cmsAura.pillars.length > 0) {
       return cmsAura.pillars.map((item, idx) => ({
         ...item,
         icon: icons[idx % icons.length],
@@ -284,32 +320,38 @@ export default function AuraPage({
       ...item,
       icon: icons[idx] || AURA_PILLARS[idx]?.icon,
     }))
-  }, [cmsAura?.pillars, ap.pillars])
+  }, [cmsAura?.pillars, ap.pillars, isKn])
 
   const darkCards = useMemo(() => {
-    if (cmsAura?.security?.cards && Array.isArray(cmsAura.security.cards) && cmsAura.security.cards.length > 0) {
+    if (!isKn && cmsAura?.security?.cards && Array.isArray(cmsAura.security.cards) && cmsAura.security.cards.length > 0) {
       return cmsAura.security.cards
     }
     return ap.darkCards || AURA_DARK_CARDS
-  }, [cmsAura?.security?.cards, ap.darkCards])
+  }, [cmsAura?.security?.cards, ap.darkCards, isKn])
 
   const purposeData = useMemo(() => {
+    if (isKn) {
+      return {
+        ...(ap.purpose || {}),
+        image: cmsAura?.purpose?.image || ap.purpose?.image,
+      }
+    }
     return cmsAura?.purpose || ap.purpose || {}
-  }, [cmsAura?.purpose, ap.purpose])
+  }, [cmsAura?.purpose, ap.purpose, isKn])
 
   const ctaData = useMemo(() => {
-    return cmsAura?.cta || ap.cta || {}
-  }, [cmsAura?.cta, ap.cta])
+    return isKn ? (ap.cta || {}) : (cmsAura?.cta || ap.cta || {})
+  }, [cmsAura?.cta, ap.cta, isKn])
 
   const securityData = useMemo(() => {
-    return cmsAura?.security || {}
-  }, [cmsAura?.security])
+    return isKn ? { image: cmsAura?.security?.image } : (cmsAura?.security || {})
+  }, [cmsAura?.security, isKn])
   const scopeOptions = ap.modal?.scopeOptions || AURA_SCOPE_OPTIONS
 
   return (
     <div className="bg-white min-h-screen text-neutral-900 w-full font-sans selection:bg-black selection:text-white">
       {/* 1. IMMERSIVE HERO SECTION (MorphGallery WebGL Shader & Homepage Hero Animation) */}
-      <div className="min-h-screen relative flex flex-col justify-between overflow-hidden font-['Inter'] text-white select-text">
+      <div className="min-h-screen relative flex flex-col justify-between overflow-hidden font-sans text-white select-text">
         <AdminEditButton section="aura" field="heroSlides" label="Hero Slides" variant="dark" position="hero" />
         {/* Full-Bleed Artwork (Morph Gallery with WebGL noise dissolve transition) */}
         <div className="absolute inset-0 w-full h-full z-0 overflow-hidden opacity-100">
@@ -344,7 +386,7 @@ export default function AuraPage({
                   onNavigateToHome()
                 }
               }}
-              aria-label="Back to Previous Page"
+              aria-label={ap.backAria || "Back to Previous Page"}
               className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-300 group cursor-pointer shadow-lg hover:scale-105 active:scale-95 hover:border-white/40"
             >
               <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
@@ -361,18 +403,11 @@ export default function AuraPage({
                 className={`transition-all duration-1000 ${isHeroRevealed ? 'animate-hero-sync' : 'opacity-0'
                   }`}
               >
-                {/* Category Tag */}
-                <div className="mb-3">
-                  <span className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.25em] text-neutral-300 font-medium">
-                    {currentHeroSlide.category}
-                  </span>
-                </div>
-
                 {/* Master Headline: Centralized kinetic reveal animation */}
                 <HeroHeading text={currentHeroSlide.headline} />
 
                 {/* Subtitle Paragraph */}
-                <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-['Inter'] min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+                <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   {currentHeroSlide.subtitle}
                 </p>
 
@@ -383,18 +418,18 @@ export default function AuraPage({
                     onClick={() => {
                       if (!isUserAuthorizedForProduct(user, 'aura')) {
                         openAuthModal({
-                          title: 'Sign In Required',
-                          message: 'Please sign in with your account to request an Aura technical pilot.',
+                          title: isKn ? (ap.signInRequiredTitle || 'Sign In Required') : 'Sign In Required',
+                          message: isKn ? (ap.signInRequiredMsg || 'Please sign in with your account to request an Aura technical pilot.') : 'Please sign in with your account to request an Aura technical pilot.',
                           productKey: 'aura',
-                          actionText: 'Sign In / Register',
+                          actionText: isKn ? (ap.signInAction || 'Sign In / Register') : 'Sign In / Register',
                         })
                         return
                       }
                       setModalOpen(true)
                     }}
-                    className="inline-flex items-center gap-4 group cursor-pointer font-['Inter'] active:scale-[0.98] transition-transform duration-150"
+                    className="inline-flex items-center gap-4 group cursor-pointer font-sans active:scale-[0.98] transition-transform duration-150"
                   >
-                    <span className="text-[11.5px] font-semibold tracking-[0.2em] uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm">
+                    <span className={`font-semibold uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
                       {currentHeroSlide.ctaText || ap.heroButtonText || 'Request Pilot Demo'}
                     </span>
 
@@ -459,14 +494,14 @@ export default function AuraPage({
         {/* 2. SPATIAL DYNAMICS GALLERY */}
         <div className="relative">
           <AdminEditButton section="aura" field="gallery" label="Hardware Gallery" />
-          <ProductGallery items={gallery} />
+          <ProductGallery items={gallery} topPadding="pt-12 sm:pt-[72px] lg:pt-[88px]" />
         </div>
 
         {/* 3. CONTIGUOUS ARCHITECTURE GRID */}
         <div className="relative">
           <AdminEditButton section="aura" field="features" label="Edge Features" />
           <ProductArchitectureGrid
-            title={cmsAura?.architectureTitle || ap.architectureTitle || "The Architecture of Autonomous Edge Silicon"}
+            title={isKn ? (ap.architectureTitle || "The Architecture of Autonomous Edge Silicon") : (cmsAura?.architectureTitle || ap.architectureTitle || "The Architecture of Autonomous Edge Silicon")}
             features={features}
           />
         </div>
@@ -475,7 +510,7 @@ export default function AuraPage({
         <div className="relative">
           <AdminEditButton section="aura" field="pillars" label="Mission Pillars" />
           <ProductPillarsGrid
-            title={<>{cmsAura?.pillarsTitle?.line1 || ap.pillarsTitle?.line1 || 'Designed Around'} <br /><span className="text-neutral-900">{cmsAura?.pillarsTitle?.line2 || ap.pillarsTitle?.line2 || 'Critical Missions.'}</span></>}
+            title={<>{isKn ? (ap.pillarsTitle?.line1 || 'Designed Around') : (cmsAura?.pillarsTitle?.line1 || ap.pillarsTitle?.line1 || 'Designed Around')} <br /><span className="text-neutral-900">{isKn ? (ap.pillarsTitle?.line2 || 'Critical Missions.') : (cmsAura?.pillarsTitle?.line2 || ap.pillarsTitle?.line2 || 'Critical Missions.')}</span></>}
             pillars={pillars}
           />
         </div>
@@ -485,7 +520,14 @@ export default function AuraPage({
       <div className="relative">
         <AdminEditButton section="aura" field="security" label="Security Showcase" variant="dark" />
         <ProductDarkShowcase
-          backgroundImage={securityData.image || "https://res.cloudinary.com/fukpn05e/image/upload/v1795505962/uandwelabs/cms/hero_compute_board_1795505961255.jpg"}
+          backgroundImage={resolveAuraImage(securityData.image, auraSmartCityHero, [
+            'aura-port-terminal',
+            'aura-highway-lpr-lanes',
+            'aura-perimeter-mesh',
+            'aura-metro-dusk-avenue',
+            'aura-traffic-avenue-pole',
+            'aura-perimeter-sunrise',
+          ])}
           title={<>{securityData.headingLine1 || ap.darkCanvasTitle?.line1 || 'Zero Cloud Reliance.'} <br /><span className="text-white">{securityData.headingLine2 || ap.darkCanvasTitle?.line2 || 'Absolute Sovereignty.'}</span></>}
           cards={darkCards}
         />
@@ -495,7 +537,14 @@ export default function AuraPage({
       <div className="relative">
         <AdminEditButton section="aura" field="purpose" label="Purpose" />
         <ProductPurposeStatement
-          backgroundImage={purposeData.image || "https://res.cloudinary.com/fukpn05e/image/upload/v1795433121/uandwelabs/cms/aura_sentinel_ladybug_1795433118929.jpg"}
+          backgroundImage={resolveAuraImage(purposeData.image, auraExpresswayLpr, [
+            'aura-metro-boulevard',
+            'aura-highway-lpr-lanes',
+            'aura-perimeter-mesh',
+            'aura-metro-dusk-avenue',
+            'aura-traffic-avenue-pole',
+            'aura-perimeter-sunrise',
+          ])}
           imageAlt="Aura Engineering Purpose"
           line1={purposeData.line1 || ap.purpose?.line1 || "Built for Reliability."}
           line2={purposeData.line2 || ap.purpose?.line2 || "Engineered for the Edge."}
@@ -513,10 +562,10 @@ export default function AuraPage({
           onButtonClick={() => {
             if (!isUserAuthorizedForProduct(user, 'aura')) {
               openAuthModal({
-                title: 'Sign In Required',
-                message: 'Please sign in with your account to request an Aura technical pilot.',
+                title: isKn ? (ap.signInRequiredTitle || 'Sign In Required') : 'Sign In Required',
+                message: isKn ? (ap.signInRequiredMsg || 'Please sign in with your account to request an Aura technical pilot.') : 'Please sign in with your account to request an Aura technical pilot.',
                 productKey: 'aura',
-                actionText: 'Sign In / Register',
+                actionText: isKn ? (ap.signInAction || 'Sign In / Register') : 'Sign In / Register',
               })
               return
             }

@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTranslation } from '../../i18n'
 
 /**
  * Reusable Hero Heading with Kinetic Word-by-Word Reveal Animation.
@@ -6,6 +7,7 @@ import React from 'react'
  * (Homepage Hero, Ananda, Dara, and Aura).
  */
 export default function HeroHeading({ text, className = '' }) {
+  const { isKn } = useTranslation()
   if (!text) return null
 
   const words = String(text).trim().split(/\s+/)
@@ -14,7 +16,9 @@ export default function HeroHeading({ text, className = '' }) {
     <div className="relative inline-block py-1">
       <h1
         aria-label={text}
-        className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-['Inter'] tracking-[0.03em] text-white uppercase leading-[1.08] select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${className}`}
+        className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans uppercase text-white select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${
+          isKn ? 'tracking-normal leading-[1.22]' : 'tracking-[0.03em] leading-[1.08]'
+        } ${className}`}
       >
         {words.map((word, wIdx) => (
           <span

@@ -13,7 +13,7 @@ export default function AboutUsPage({
   onNavigateToCareers,
  
 }) {
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const ap = t.aboutPage || {}
 
   // Preserve scroll position on refresh
@@ -116,17 +116,35 @@ export default function AboutUsPage({
   const [cmsAbout] = useCmsContent('about')
 
   const heroImage = cmsAbout?.hero?.image || 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433140/uandwelabs/cms/about_hero_studio_1795433139418.jpg'
-  const heroHeadline = cmsAbout?.hero?.headline || (ap.heroTitle?.line1 ? `${ap.heroTitle.line1} ${ap.heroTitle.line2 || ''}` : 'About UANDWE Labs. Where Ideas Become Real.')
-  const heroSubtitle = cmsAbout?.hero?.subtitle || ap.heroSubtitle || 'We bridge generative intelligence, environmental physics, and precision engineering to design sustainable, future-ready realities that serve humanity with dignity.'
+  const heroHeadline = isKn
+    ? (ap.heroTitle?.line1 ? `${ap.heroTitle.line1} ${ap.heroTitle.line2 || ''}` : 'About UANDWE Labs. Where Ideas Become Real.')
+    : (cmsAbout?.hero?.headline || (ap.heroTitle?.line1 ? `${ap.heroTitle.line1} ${ap.heroTitle.line2 || ''}` : 'About UANDWE Labs. Where Ideas Become Real.'))
+  const heroSubtitle = isKn
+    ? (ap.heroSubtitle || 'We bridge generative intelligence, environmental physics, and precision engineering to design sustainable, future-ready realities that serve humanity with dignity.')
+    : (cmsAbout?.hero?.subtitle || ap.heroSubtitle || 'We bridge generative intelligence, environmental physics, and precision engineering to design sustainable, future-ready realities that serve humanity with dignity.')
 
   const studioStories = useMemo(() => {
+    const defaultImages = [
+      'https://res.cloudinary.com/fukpn05e/image/upload/v1795433148/uandwelabs/cms/about_team_brainstorm_1795433146739.jpg',
+      'https://res.cloudinary.com/fukpn05e/image/upload/v1795433142/uandwelabs/cms/about_team_discussion_1795433140845.jpg',
+      'https://res.cloudinary.com/fukpn05e/image/upload/v1795433149/uandwelabs/cms/about_indian_team_1_1795433147917.jpg',
+    ]
+    if (isKn && Array.isArray(ap.studioStories) && ap.studioStories.length > 0) {
+      return ap.studioStories.map((item, idx) => ({
+        num: item.num || String(idx + 1).padStart(2, '0'),
+        tag: item.tag || 'OUR STUDIO',
+        title: item.title,
+        desc: item.desc,
+        image: cmsAbout?.studioStories?.[idx]?.src || cmsAbout?.studioStories?.[idx]?.image || defaultImages[idx],
+      }))
+    }
     if (cmsAbout?.studioStories && Array.isArray(cmsAbout.studioStories) && cmsAbout.studioStories.length > 0) {
       return cmsAbout.studioStories.map((item, idx) => ({
         num: item.num || String(idx + 1).padStart(2, '0'),
         tag: item.tag || 'OUR STUDIO',
         title: item.title,
         desc: item.desc,
-        image: item.src || item.image || 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433148/uandwelabs/cms/about_team_brainstorm_1795433146739.jpg',
+        image: item.src || item.image || defaultImages[0],
       }))
     }
     return [
@@ -135,27 +153,27 @@ export default function AboutUsPage({
         tag: 'THE SPARK IN BENGALURU',
         title: 'Where Curious Conversations Begin',
         desc: 'In a quiet corner of Bengaluru, surrounded by sketchbooks and warm cups of filter coffee, we started with a simple belief: technology should not trap people inside screens—it should enrich the physical spaces we live and breathe in.',
-        image: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433148/uandwelabs/cms/about_team_brainstorm_1795433146739.jpg',
+        image: defaultImages[0],
       },
       {
         num: '02',
         tag: 'THE MAKER SPIRIT',
         title: 'From Napkin Sketches to Working Reality',
         desc: 'We do not do endless corporate slides. An idea scribbled down over lunch gets shaped into physical models by afternoon, and by the end of the week, becomes a real device you can hold and test in your own hands.',
-        image: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433142/uandwelabs/cms/about_team_discussion_1795433140845.jpg',
+        image: defaultImages[1],
       },
       {
         num: '03',
         tag: 'HUMAN COMFORT FIRST',
         title: 'Crafted for Everyday People & Families',
         desc: 'From looking out for elderly parents at home without uncomfortable cameras or tags, to designing homes that stay naturally cool in the summer heat, everything we craft is built with genuine love for real human lives.',
-        image: 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433149/uandwelabs/cms/about_indian_team_1_1795433147917.jpg',
+        image: defaultImages[2],
       },
     ]
-  }, [cmsAbout?.studioStories])
+  }, [cmsAbout?.studioStories, ap.studioStories, isKn])
 
   const lifecycleSteps = useMemo(() => {
-    if (cmsAbout?.lifecycleSteps && Array.isArray(cmsAbout.lifecycleSteps) && cmsAbout.lifecycleSteps.length > 0) {
+    if (!isKn && cmsAbout?.lifecycleSteps && Array.isArray(cmsAbout.lifecycleSteps) && cmsAbout.lifecycleSteps.length > 0) {
       return cmsAbout.lifecycleSteps.map((item, idx) => ({
         num: item.step || item.num || String(idx + 1).padStart(2, '0'),
         title: item.title,
@@ -184,10 +202,10 @@ export default function AboutUsPage({
         desc: 'We test our creations in real homes, real rooms, and real weather—making sure they bring lasting calm and comfort to daily life.',
       },
     ]
-  }, [cmsAbout?.lifecycleSteps, ap.lifecycleSteps])
+  }, [cmsAbout?.lifecycleSteps, ap.lifecycleSteps, isKn])
 
   const perspectives = useMemo(() => {
-    if (cmsAbout?.perspectives && Array.isArray(cmsAbout.perspectives) && cmsAbout.perspectives.length > 0) {
+    if (!isKn && cmsAbout?.perspectives && Array.isArray(cmsAbout.perspectives) && cmsAbout.perspectives.length > 0) {
       return cmsAbout.perspectives.map((item, idx) => ({
         quote: item.quote,
         name: item.author || item.name,
@@ -222,7 +240,7 @@ export default function AboutUsPage({
         image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&auto=format&fit=crop&q=80',
       },
     ]
-  }, [cmsAbout?.perspectives, ap.perspectives])
+  }, [cmsAbout?.perspectives, ap.perspectives, isKn])
 
   return (
     <div className="bg-white min-h-screen text-neutral-900 w-full font-sans selection:bg-black selection:text-white">
@@ -258,19 +276,19 @@ export default function AboutUsPage({
                     onNavigateToHome()
                   }
                 }}
-                aria-label="Back to Previous Page"
+                aria-label={ap.backAria || "Back to Previous Page"}
                 className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-300 group cursor-pointer shadow-lg hover:scale-105 active:scale-95 hover:border-white/40"
               >
                 <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
               </button>
             </div>
             <div className="relative inline-block py-1">
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-['Inter'] tracking-[0.03em] text-white uppercase leading-[1.08] select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
+              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white uppercase select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
                 {heroHeadline}
               </h1>
             </div>
 
-            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-['Inter'] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
               {heroSubtitle}
             </p>
           </div>
@@ -283,21 +301,27 @@ export default function AboutUsPage({
       <div id="mission" className="relative w-full pt-8 sm:pt-12 md:pt-14 pb-6 sm:pb-8 md:pb-10">
         <AdminEditButton section="about" field="mission" label="Mission & Story" />
         <div className="max-w-[1560px] mx-auto px-6 sm:px-12 lg:px-16">
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-950 leading-[1.05] mb-6 sm:mb-8 md:mb-10 max-w-4xl">
-            {typeof cmsAbout?.mission === 'object' && cmsAbout?.mission?.title ? cmsAbout.mission.title : (ap.originTitle || 'Technology Made for Real Life')}
+          <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 mb-6 sm:mb-8 md:mb-10 max-w-4xl ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
+            {isKn ? (ap.originTitle || 'Technology Made for Real Life') : (typeof cmsAbout?.mission === 'object' && cmsAbout?.mission?.title ? cmsAbout.mission.title : (ap.originTitle || 'Technology Made for Real Life'))}
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 pt-4 border-t border-black/10">
             <div className="lg:col-span-6">
               <p className="text-base sm:text-lg text-neutral-700 font-normal leading-relaxed">
-                {(typeof cmsAbout?.mission === 'object' ? cmsAbout.mission.statement : cmsAbout?.mission) || ap.originParagraph1 ||
-                  'UANDWE Labs began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.'}
+                {isKn
+                  ? (ap.originParagraph1 ||
+                      'UANDWE Labs began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.')
+                  : ((typeof cmsAbout?.mission === 'object' ? cmsAbout.mission.statement : cmsAbout?.mission) || ap.originParagraph1 ||
+                      'UANDWE Labs began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.')}
               </p>
             </div>
             <div className="lg:col-span-6">
               <p className="text-base sm:text-lg text-neutral-700 font-normal leading-relaxed">
-                {(typeof cmsAbout?.mission === 'object' && cmsAbout.mission.elaboration) || ap.originParagraph2 ||
-                  'Our studio brings together dreamers, architects, craftspeople, and thinkers who care deeply about everyday life. Whether we are designing comfortable spaces where cool breezes flow naturally, or creating gentle devices that keep grandparents safe at home without cameras watching over them, we believe good technology should feel like second nature—protecting your dignity, respecting your peace of mind, and bringing people closer together.'}
+                {isKn
+                  ? (ap.originParagraph2 ||
+                      'Our studio brings together dreamers, architects, craftspeople, and thinkers who care deeply about everyday life. Whether we are designing comfortable spaces where cool breezes flow naturally, or creating gentle devices that keep grandparents safe at home without cameras watching over them, we believe good technology should feel like second nature—protecting your dignity, respecting your peace of mind, and bringing people closer together.')
+                  : ((typeof cmsAbout?.mission === 'object' && cmsAbout.mission.elaboration) || ap.originParagraph2 ||
+                      'Our studio brings together dreamers, architects, craftspeople, and thinkers who care deeply about everyday life. Whether we are designing comfortable spaces where cool breezes flow naturally, or creating gentle devices that keep grandparents safe at home without cameras watching over them, we believe good technology should feel like second nature—protecting your dignity, respecting your peace of mind, and bringing people closer together.')}
               </p>
             </div>
           </div>
@@ -319,8 +343,8 @@ export default function AboutUsPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-950 leading-[1.05]">
-              Where Ideas Take Shape
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
+              {ap.studioStoriesTitle || 'Where Ideas Take Shape'}
             </h2>
           </div>
 
@@ -382,7 +406,7 @@ export default function AboutUsPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-950 leading-[1.05]">
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {ap.lifecycleTitle || 'The Engineering Lifecycle'}
             </h2>
           </div>
@@ -425,7 +449,7 @@ export default function AboutUsPage({
         <div className="max-w-[1560px] mx-auto px-6 sm:px-12 lg:px-16">
           <ScrollReveal x={-60} y={0}>
             <div className="mb-6 sm:mb-8 md:mb-10 max-w-3xl">
-              <h2 className="text-3xl sm:text-5xl lg:text-6xl font-normal font-['Inter'] uppercase tracking-tight text-neutral-950 leading-[1.05]">
+              <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
                 {ap.perspectivesTitle || 'Peer & Partner Perspectives'}
               </h2>
             </div>
@@ -483,9 +507,9 @@ export default function AboutUsPage({
         section="about"
         field="cta"
         label="Careers CTA"
-        title={cmsAbout?.cta?.title || ap.ctaTitle || 'Ready to Build What Truly Matters?'}
-        subtitle={cmsAbout?.cta?.subtitle || cmsAbout?.cta?.desc || ap.ctaDesc || 'We are continually expanding our research and engineering branch in Bengaluru. Work alongside fluid aerodynamicists, sensor architects, and computational designers.'}
-        buttonText={cmsAbout?.cta?.buttonText || ap.ctaButton || 'Explore Open Careers'}
+        title={isKn ? (ap.ctaTitle || 'Ready to Build What Truly Matters?') : (cmsAbout?.cta?.title || ap.ctaTitle || 'Ready to Build What Truly Matters?')}
+        subtitle={isKn ? (ap.ctaDesc || 'We are continually expanding our research and engineering branch in Bengaluru. Work alongside fluid aerodynamicists, sensor architects, and computational designers.') : (cmsAbout?.cta?.subtitle || cmsAbout?.cta?.desc || ap.ctaDesc || 'We are continually expanding our research and engineering branch in Bengaluru. Work alongside fluid aerodynamicists, sensor architects, and computational designers.')}
+        buttonText={isKn ? (ap.ctaButton || 'Explore Open Careers') : (cmsAbout?.cta?.buttonText || ap.ctaButton || 'Explore Open Careers')}
         onButtonClick={() => {
           if (onNavigateToCareers) {
             onNavigateToCareers()

@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
-import Lenis from 'lenis'
 import Hero from '../components/Hero'
 import WhatWeBelieveSection from '../components/WhatWeBelieveSection'
 import GeoSpatialSection from '../components/GeoSpatialSection'
 import HealthcareSection from '../components/HealthcareSection'
 import BoardSection from '../components/BoardSection'
+import ContactSection from '../components/ContactSection'
 
-const SECTION_IDS = ['hero', 'beliefs', 'introduction', 'healthcare', 'board']
+const SECTION_IDS = ['hero', 'beliefs', 'introduction', 'healthcare', 'board', 'contact']
 
 export default function HomePage({
   user,
@@ -16,11 +16,10 @@ export default function HomePage({
   onNavigateToDara,
   onNavigateToAura,
   onNavigateToBlogs,
-  onNavigateToAbout,
+  onNavigateToAbout, 
 
   anandaCategory,
 }) {
-  const lenisRef = useRef(null)
   const isRestoringRef = useRef(true)
 
   // Ensure current page session is registered as 'home'
@@ -28,39 +27,6 @@ export default function HomePage({
     try {
       sessionStorage.setItem('uandwe_current_page', 'home')
     } catch {}
-  }, [])
-
-  // 1. Initialize Lenis buttery-smooth momentum scrolling
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
-    })
-
-    lenisRef.current = lenis
-    window.__lenis = lenis
-
-    let rafId
-    function raf(time) {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-
-    rafId = requestAnimationFrame(raf)
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      lenis.destroy()
-      lenisRef.current = null
-      delete window.__lenis
-    }
   }, [])
 
   // 2. Restore section or scroll position upon refresh, hash URL, or query param
@@ -231,6 +197,9 @@ export default function HomePage({
 
       {/* Aura / Physical AI Section */}
       <BoardSection onNavigateToAura={onNavigateToAura} />
+
+      {/* Contact / Inquiry Section */}
+      <ContactSection />
     </div>
   )
 }

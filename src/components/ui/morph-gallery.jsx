@@ -244,6 +244,8 @@ export default function MorphGallery({
   const [generation, setGeneration] = React.useState(0)
   const [reduced, setReduced] = React.useState(false)
   const [paused, setPaused] = React.useState(false)
+  const activeRef = React.useRef(active)
+  activeRef.current = active
 
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -446,6 +448,16 @@ export default function MorphGallery({
 
         let running = false
         let refused = 0
+        let activeFailed = false
+        const revealAndDraw = () => {
+          if (!running) {
+            running = true
+            resize()
+            setReady(true)
+            onReady?.()
+          }
+          wakeUp()
+        }
         await Promise.all(
           items.map((item, i) =>
             loadImage(item.src).then(
@@ -460,16 +472,19 @@ export default function MorphGallery({
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
                 textures[i] = tex
                 aspects[i] = img.naturalWidth / Math.max(img.naturalHeight, 1)
-                if (!running) {
-                  running = true
-                  resize()
-                  setReady(true)
-                  onReady?.()
-                  wakeUp()
+                const cur = activeRef.current
+                if (i === cur || i === to || i === from || activeFailed) {
+                  revealAndDraw()
                 }
               },
               () => {
                 refused += 1
+                if (i === activeRef.current) {
+                  activeFailed = true
+                  if (textures.some((t) => t)) {
+                    revealAndDraw()
+                  }
+                }
                 if (refused === items.length && !disposed) {
                   setFailed(true)
                   onReady?.()

@@ -51,7 +51,7 @@ export const ANANDA_CATEGORIES = []
 
 export default function GeoSpatialSection({ onNavigateToAnanda }) {
   const [cmsHome] = useCmsContent('home')
-  const { t } = useTranslation()
+  const { t, isKn } = useTranslation()
   const g = t.geospatial || {}
 
   const localizedSlides = useMemo(() => {
@@ -59,22 +59,25 @@ export default function GeoSpatialSection({ onNavigateToAnanda }) {
       ? cmsHome.geoSpatialSlides
       : SIMULATION_SLIDES
 
-    return base.map((slide, idx) => ({
-      ...slide,
-      title: slide.title || g.slides?.[idx]?.title,
-      subtitle: slide.subtitle || g.slides?.[idx]?.subtitle,
-      meta: slide.meta || g.slides?.[idx]?.meta,
-    }))
-  }, [cmsHome?.geoSpatialSlides, g])
+    return base.map((slide, idx) => {
+      const tr = g.slides?.[idx] || {}
+      return {
+        ...slide,
+        title: isKn ? (tr.title || slide.title) : (slide.title || tr.title),
+        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
+        meta: isKn ? (tr.meta || slide.meta) : (slide.meta || tr.meta),
+      }
+    })
+  }, [cmsHome?.geoSpatialSlides, g, isKn])
 
   return (
     <div className="relative">
       <ProductShowcaseSection
         id="introduction"
-        title={cmsHome?.geoSpatial?.title || g.title || 'Ananda'}
-        subtitle={cmsHome?.geoSpatial?.subtitle || g.subtitle || 'Geo Spatial'}
-        description={cmsHome?.geoSpatial?.description || g.description || 'Planetary-scale solar ray-casting, aerodynamic CFD, and hydrological simulation modules calibrated for towers, campuses, and urban environments.'}
-        buttonText={cmsHome?.geoSpatial?.buttonText || g.buttonText || 'EXPLORE ANANDA'}
+        title={isKn ? (g.title || 'Ananda') : (cmsHome?.geoSpatial?.title || g.title || 'Ananda')}
+        subtitle={isKn ? (g.subtitle || 'Geo Spatial') : (cmsHome?.geoSpatial?.subtitle || g.subtitle || 'Geo Spatial')}
+        description={isKn ? (g.description || 'Planetary-scale solar ray-casting, aerodynamic CFD, and hydrological simulation modules calibrated for towers, campuses, and urban environments.') : (cmsHome?.geoSpatial?.description || g.description || 'Planetary-scale solar ray-casting, aerodynamic CFD, and hydrological simulation modules calibrated for towers, campuses, and urban environments.')}
+        buttonText={isKn ? (g.buttonText || 'EXPLORE ANANDA') : (cmsHome?.geoSpatial?.buttonText || g.buttonText || 'EXPLORE ANANDA')}
         onButtonClick={() => {
           if (onNavigateToAnanda) {
             onNavigateToAnanda()

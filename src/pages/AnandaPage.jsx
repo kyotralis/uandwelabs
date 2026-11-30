@@ -193,21 +193,21 @@ const ANANDA_HERO_SLIDES = [
     src: goldenHourRiverside,
     thumb: goldenHourRiverside,
     title: 'Architecture Meets Physics.',
-    desc: 'Diurnal solar ray-casting and microclimate airflow simulation across glass-facade towers.',
+    desc: 'Modeling golden-hour solar glare, thermal heat islands, and lakeside wind corridors across high-rise glass towers and wooded avenues.',
   },
   {
     id: 'courtyard_windflow',
     src: goldenHourWindflow,
     thumb: goldenHourWindflow,
     title: 'Built for the Breeze.',
-    desc: 'LBM aerodynamic wind solver and passive cross-ventilation across green courtyards.',
+    desc: 'Simulating natural cross-ventilation, convective pressure drafts, and thermal comfort through tree-lined courtyards and shaded residential terraces.',
   },
   {
     id: 'waterway_masterplan',
     src: geminiEcoCourtyard,
     thumb: geminiEcoCourtyard,
     title: 'Water Meets Architecture.',
-    desc: '2D shallow water differential hydrology and biophilic cooling for resilient masterplans.',
+    desc: 'Predicting stormwater runoff, waterfront microclimates, and cooling airflow across tiered garden rooftops and green residential waterways.',
   },
 ];
 
@@ -364,26 +364,38 @@ export default function AnandaPage({
 
   // Internationalization hook & CMS sync
   const [cmsAnanda] = useCmsContent('ananda');
-  const { t } = useTranslation();
+  const { t, isKn } = useTranslation();
   const ap = t.anandaPage || {};
   const m = ap.modal || {};
 
   // Localized data structures
   const commercialHeroSlides = useMemo(() => {
-    const list = cmsAnanda?.heroCommercialSlides || ap.heroCommercialSlides || COMMERCIAL_HERO_SLIDES;
-    return list.map((slide, idx) => ({
+    const base = cmsAnanda?.heroCommercialSlides || ap.heroCommercialSlides || COMMERCIAL_HERO_SLIDES;
+    if (isKn && Array.isArray(ap.heroCommercialSlides) && ap.heroCommercialSlides.length > 0) {
+      return ap.heroCommercialSlides.map((slide, idx) => ({
+        ...slide,
+        src: base[idx]?.src || slide.src || COMMERCIAL_HERO_SLIDES[idx]?.src,
+      }));
+    }
+    return base.map((slide, idx) => ({
       ...slide,
       src: slide.src || COMMERCIAL_HERO_SLIDES[idx]?.src,
     }));
-  }, [cmsAnanda?.heroCommercialSlides, ap.heroCommercialSlides]);
+  }, [cmsAnanda?.heroCommercialSlides, ap.heroCommercialSlides, isKn]);
 
   const residentialHeroSlides = useMemo(() => {
-    const list = cmsAnanda?.heroResidentialSlides || ap.heroResidentialSlides || RESIDENTIAL_HERO_SLIDES;
-    return list.map((slide, idx) => ({
+    const base = cmsAnanda?.heroResidentialSlides || ap.heroResidentialSlides || RESIDENTIAL_HERO_SLIDES;
+    if (isKn && Array.isArray(ap.heroResidentialSlides) && ap.heroResidentialSlides.length > 0) {
+      return ap.heroResidentialSlides.map((slide, idx) => ({
+        ...slide,
+        src: base[idx]?.src || slide.src || RESIDENTIAL_HERO_SLIDES[idx]?.src,
+      }));
+    }
+    return base.map((slide, idx) => ({
       ...slide,
       src: slide.src || RESIDENTIAL_HERO_SLIDES[idx]?.src,
     }));
-  }, [cmsAnanda?.heroResidentialSlides, ap.heroResidentialSlides]);
+  }, [cmsAnanda?.heroResidentialSlides, ap.heroResidentialSlides, isKn]);
 
   const environmentFeatures = useMemo(() => {
     const icons = [
@@ -394,7 +406,7 @@ export default function AnandaPage({
       <Zap key="f5" size={24} strokeWidth={1.5} />,
       <Monitor key="f6" size={24} strokeWidth={1.5} />,
     ];
-    if (cmsAnanda?.features && Array.isArray(cmsAnanda.features) && cmsAnanda.features.length > 0) {
+    if (!isKn && cmsAnanda?.features && Array.isArray(cmsAnanda.features) && cmsAnanda.features.length > 0) {
       return cmsAnanda.features.map((item, idx) => ({
         ...item,
         icon: icons[idx % icons.length],
@@ -405,10 +417,10 @@ export default function AnandaPage({
       ...item,
       icon: icons[idx] || RAW_ENVIRONMENT_FEATURES[idx]?.icon,
     }));
-  }, [cmsAnanda?.features, ap.features]);
+  }, [cmsAnanda?.features, ap.features, isKn]);
 
   const testimonials = useMemo(() => {
-    if (cmsAnanda?.testimonials && Array.isArray(cmsAnanda.testimonials) && cmsAnanda.testimonials.length > 0) {
+    if (!isKn && cmsAnanda?.testimonials && Array.isArray(cmsAnanda.testimonials) && cmsAnanda.testimonials.length > 0) {
       return cmsAnanda.testimonials.map((item, idx) => ({
         ...item,
         image: item.image || item.src || TESTIMONIALS[idx]?.image,
@@ -417,30 +429,44 @@ export default function AnandaPage({
     const list = ap.testimonials || TESTIMONIALS;
     return list.map((item, idx) => ({
       ...item,
-      image: item.image || item.src || TESTIMONIALS[idx]?.image,
+      image: cmsAnanda?.testimonials?.[idx]?.image || cmsAnanda?.testimonials?.[idx]?.src || item.image || item.src || TESTIMONIALS[idx]?.image,
     }));
-  }, [cmsAnanda?.testimonials, ap.testimonials]);
+  }, [cmsAnanda?.testimonials, ap.testimonials, isKn]);
 
   const mosaicStudies = useMemo(() => {
-    if (cmsAnanda?.mosaicStudies && Array.isArray(cmsAnanda.mosaicStudies) && cmsAnanda.mosaicStudies.length > 0) {
-      return cmsAnanda.mosaicStudies.map((item, idx) => {
-        let img = item.src || item.image;
-        // Guard against legacy placeholder strings cached in Neo4j/localStorage
-        if (!img || img.includes('residential_breeze') || img.includes('bangalore_ubcity') || img.includes('ananda_hero_exoskeleton')) {
-          img = MOSAIC_STUDIES[idx]?.image;
-        }
-        return {
-          ...item,
-          image: img || MOSAIC_STUDIES[idx]?.image,
-        };
-      });
+    const getStudyImg = (item, idx) => {
+      let img = item?.src || item?.image;
+      if (!img || img.includes('residential_breeze') || img.includes('bangalore_ubcity') || img.includes('ananda_hero_exoskeleton')) {
+        img = MOSAIC_STUDIES[idx]?.image;
+      }
+      return img || MOSAIC_STUDIES[idx]?.image;
+    };
+    if (!isKn && cmsAnanda?.mosaicStudies && Array.isArray(cmsAnanda.mosaicStudies) && cmsAnanda.mosaicStudies.length > 0) {
+      return cmsAnanda.mosaicStudies.map((item, idx) => ({
+        ...item,
+        image: getStudyImg(item, idx),
+      }));
     }
     const list = ap.caseStudies || MOSAIC_STUDIES;
     return list.map((item, idx) => ({
       ...item,
-      image: item.image || item.src || MOSAIC_STUDIES[idx]?.image,
+      image: getStudyImg(cmsAnanda?.mosaicStudies?.[idx], idx) || item.image || item.src || MOSAIC_STUDIES[idx]?.image,
     }));
-  }, [cmsAnanda?.mosaicStudies, ap.caseStudies]);
+  }, [cmsAnanda?.mosaicStudies, ap.caseStudies, isKn]);
+
+  const dualityData = cmsAnanda?.duality || {};
+  const residentialLabel = isKn ? (ap.residentialLiving || 'Residential Living') : (dualityData.residentialLabel || ap.residentialLiving || 'Residential Living');
+  const commercialLabel = isKn ? (ap.commercialScale || 'Commercial Scale') : (dualityData.commercialLabel || ap.commercialScale || 'Commercial Scale');
+  const dualityImages = {
+    resSolar: dualityData.resSolarImage || goldenHourUrbanShadow,
+    resEarthquake: dualityData.resEarthquakeImage || earthquakeResidentialNeighborhood,
+    resWind: dualityData.resWindImage || aerialWindflowResidentialPark,
+    resFlood: dualityData.resFloodImage || stormFloodedNeighborhood,
+    commSolar: dualityData.commSolarImage || modernCampusPlazaShadows,
+    commEarthquake: dualityData.commEarthquakeImage || earthquakeModernCampus,
+    commWind: dualityData.commWindImage || airflowModernCampus,
+    commFlood: dualityData.commFloodImage || rainyPlazaFloodModel,
+  };
 
   // Agent Scheduling States
   const availableDates = m.dates || ['Today, Oct 28', 'Tomorrow, Oct 29', 'Friday, Oct 30'];
@@ -457,14 +483,32 @@ export default function AnandaPage({
 
   // Active Hero Slides (3 requested modern Indian architectural simulation slides)
   const heroSlides = useMemo(() => {
+    const knSlides = isKn && Array.isArray(ap.heroSlides) ? ap.heroSlides : null;
     if (cmsAnanda?.heroSlides && Array.isArray(cmsAnanda.heroSlides) && cmsAnanda.heroSlides.length > 0) {
-      return cmsAnanda.heroSlides.map((slide, idx) => ({
-        ...slide,
-        src: slide.src || ANANDA_HERO_SLIDES[idx]?.src,
-        thumb: slide.thumb || slide.src || ANANDA_HERO_SLIDES[idx]?.thumb,
-        title: slide.headline || slide.title || ANANDA_HERO_SLIDES[idx]?.title,
-        desc: slide.subtitle || slide.desc || ANANDA_HERO_SLIDES[idx]?.desc,
-      }));
+      return cmsAnanda.heroSlides.map((slide, idx) => {
+        const isLegacySlide =
+          !slide.src ||
+          slide.src.includes('hero_ananda_urban_physics') ||
+          slide.src.includes('ananda_hero_exoskeleton') ||
+          slide.src.includes('residential_breeze') ||
+          slide.src.includes('ananda_hero_1795505913763');
+        const fallback = ANANDA_HERO_SLIDES[idx];
+        const knSlide = knSlides?.[idx];
+        const isLegacyText =
+          !slide.desc ||
+          slide.desc.includes('Diurnal solar ray-casting') ||
+          slide.desc.includes('LBM aerodynamic wind solver and passive cross-ventilation') ||
+          slide.desc.includes('2D shallow water differential hydrology') ||
+          slide.desc.includes('Predict thermal heat island mitigation') ||
+          slide.desc.includes('Self-cooling architectural geometries');
+        return {
+          ...slide,
+          src: isLegacySlide ? fallback?.src : slide.src,
+          thumb: isLegacySlide ? fallback?.thumb : (slide.thumb || slide.src || fallback?.thumb),
+          title: knSlide?.title || (isLegacySlide ? fallback?.title : (slide.headline || slide.title || fallback?.title)),
+          desc: knSlide?.desc || (isLegacySlide || isLegacyText ? fallback?.desc : (slide.subtitle || slide.desc || fallback?.desc)),
+        };
+      });
     }
     const localized = ap.heroSlides || ANANDA_HERO_SLIDES;
     return localized.map((slide, idx) => ({
@@ -474,7 +518,7 @@ export default function AnandaPage({
       title: slide.title || ANANDA_HERO_SLIDES[idx]?.title,
       desc: slide.desc || ANANDA_HERO_SLIDES[idx]?.desc,
     }));
-  }, [cmsAnanda?.heroSlides, ap.heroSlides]);
+  }, [cmsAnanda?.heroSlides, ap.heroSlides, isKn]);
 
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
   const [isHeroRevealed, setIsHeroRevealed] = useState(() => anandaHeroRevealedOnce);
@@ -848,7 +892,7 @@ export default function AnandaPage({
       {/* ======================================================== */}
       {/* 1. IMMERSIVE HERO SECTION (MorphGallery WebGL Shader)    */}
       {/* ======================================================== */}
-      <div className="min-h-screen relative flex flex-col justify-between overflow-hidden font-['Inter'] text-white select-text">
+      <div className="min-h-screen relative flex flex-col justify-between overflow-hidden font-sans text-white select-text">
         <AdminEditButton section="ananda" field="heroSlides" label="Hero Slides" variant="dark" position="hero" />
         {/* Full-Bleed Artwork (Morph Gallery with WebGL noise dissolve transition - same as Homepage) */}
         <div className="absolute inset-0 w-full h-full z-0 overflow-hidden opacity-100">
@@ -883,7 +927,7 @@ export default function AnandaPage({
                   onNavigateToHome()
                 }
               }}
-              aria-label="Back to Previous Page"
+              aria-label={ap.backAria || "Back to Previous Page"}
               className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-300 group cursor-pointer shadow-lg hover:scale-105 active:scale-95 hover:border-white/40"
             >
               <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
@@ -906,13 +950,13 @@ export default function AnandaPage({
                   text={heroSlides[activeHeroIndex]?.title || ap.heroDefaultTitle || 'Where Architecture Meets Physics'}
                 />
 
-                {/* Subtitle Paragraph: Synchronized with Active Slide - (Commented out for now) */}
-                {/* <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-['Inter'] min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+                {/* Subtitle Paragraph: Synchronized with Active Slide */}
+                <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   {heroSlides[activeHeroIndex]?.desc || (isResidential
                     ? (ap.heroResidentialFallbackDesc || 'Passive cross-ventilation, daylight autonomy, and microclimate comfort for private villas and estates in real time.')
                     : (ap.heroCommercialFallbackDesc || 'Sub-meter solar ray-casting, Lattice Boltzmann aerodynamic wind fields, and 2D Saint-Venant flood hydrology for commercial scale masterplans.')
                   )}
-                </p> */}
+                </p>
 
                 {/* Action Button: SCHEDULE SIMULATION ────○ */}
                 <div className="mt-6 sm:mt-8">
@@ -922,18 +966,18 @@ export default function AnandaPage({
                       const targetKey = isResidential ? 'ananda-residential' : 'ananda';
                       if (!isUserAuthorizedForProduct(user, targetKey)) {
                         openAuthModal({
-                          title: 'Sign In Required',
-                          message: 'Please sign in with your account to schedule a simulation consultation.',
+                          title: isKn ? (ap.signInRequiredTitle || 'Sign In Required') : 'Sign In Required',
+                          message: isKn ? (ap.signInRequiredMsg || 'Please sign in with your account to schedule a simulation consultation.') : 'Please sign in with your account to schedule a simulation consultation.',
                           productKey: targetKey,
-                          actionText: 'Sign In / Register',
+                          actionText: isKn ? (ap.signInAction || 'Sign In / Register') : 'Sign In / Register',
                         });
                         return;
                       }
                       setModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-4 group cursor-pointer font-['Inter'] active:scale-[0.98] transition-transform duration-150"
+                    className="inline-flex items-center gap-4 group cursor-pointer font-sans active:scale-[0.98] transition-transform duration-150"
                   >
-                    <span className="text-[11.5px] font-semibold tracking-[0.2em] uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm">
+                    <span className={`font-semibold uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
                       {ap.scheduleSimulation || 'SCHEDULE SIMULATION'}
                     </span>
 
@@ -1000,10 +1044,10 @@ export default function AnandaPage({
         {/* ======================================================== */}
         {/* 2. CORE CAPABILITIES (SWISS BRUTALIST 6-GRID)            */}
         {/* ======================================================== */}
-        <div className="relative w-full pt-8 sm:pt-12 md:pt-14 pb-6 sm:pb-8 md:pb-10">
+        <div className="relative w-full pt-12 sm:pt-[72px] lg:pt-[88px] pb-12 sm:pb-[72px] lg:pb-[88px]">
           <AdminEditButton section="ananda" field="capabilities" label="Capabilities" />
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-neutral-900 mb-8 sm:mb-12 md:mb-16 font-sans">
-            {cmsAnanda?.coreTitle || ap.coreTitle || 'The Architecture of Innovation'}
+            {isKn ? (ap.coreTitle || 'The Architecture of Innovation') : (cmsAnanda?.coreTitle || ap.coreTitle || 'The Architecture of Innovation')}
           </h2>
 
           {/* Continuous Swiss Brutalist 6-Grid: 3 cols (desktop), 2 cols (tablet), 1 col (mobile) */}
@@ -1042,15 +1086,21 @@ export default function AnandaPage({
       {/* 4. WORK / PLAY DUALITY SWITCHER (COMMERCIAL × RESIDENTIAL) */}
       {/* ======================================================== */}
       <section
-        className="w-full py-6 sm:py-8 md:py-10 transition-colors duration-1000 overflow-x-clip"
+        className="relative w-full py-12 sm:py-[72px] lg:py-[88px] transition-colors duration-1000 overflow-x-clip"
         style={{ backgroundColor: isResidential ? '#0d0e12' : '#000000' }}
       >
+        <AdminEditButton
+          section="ananda"
+          field="duality"
+          label="Residential & Commercial Physics Switcher"
+          className="border-white/25"
+        />
         <div className="max-w-[1600px] mx-auto px-[4%] flex flex-col items-center">
 
           {/* The Toggle Switch */}
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-6 mb-10 sm:mb-12 md:mb-16">
             <span className={`text-base sm:text-2xl md:text-3xl font-normal transition-colors duration-500 text-center ${isResidential ? 'text-white' : 'text-neutral-600'}`}>
-              {ap.residentialLiving || 'Residential Living'}
+              {residentialLabel}
             </span>
 
             <button
@@ -1078,7 +1128,7 @@ export default function AnandaPage({
             </button>
 
             <span className={`text-base sm:text-2xl md:text-3xl font-normal transition-colors duration-500 text-center ${!isResidential ? 'text-white' : 'text-neutral-600'}`}>
-              {ap.commercialScale || 'Commercial Scale'}
+              {commercialLabel}
             </span>
           </div>
 
@@ -1099,7 +1149,7 @@ export default function AnandaPage({
                   >
                     <img
                       key={isResidential ? 'res-1' : 'comm-1'}
-                      src={isResidential ? goldenHourUrbanShadow : modernCampusPlazaShadows}
+                      src={isResidential ? dualityImages.resSolar : dualityImages.commSolar}
                       alt={isResidential ? "Residential Neighborhood Solar & Shadow Simulation" : "Commercial Solar Simulation"}
                       className="w-full h-full object-cover grayscale contrast-105 group-hover:grayscale-0 group-hover:contrast-100 transition-all duration-700 ease-out group-hover:scale-105"
                     />
@@ -1113,7 +1163,7 @@ export default function AnandaPage({
                   >
                     <img
                       key={isResidential ? 'res-4' : 'comm-4'}
-                      src={isResidential ? earthquakeResidentialNeighborhood : earthquakeModernCampus}
+                      src={isResidential ? dualityImages.resEarthquake : dualityImages.commEarthquake}
                       alt={isResidential ? "Residential Neighborhood Earthquake & Seismic Simulation" : "Commercial Campus Earthquake & Seismic Simulation"}
                       className="w-full h-full object-cover grayscale contrast-105 group-hover:grayscale-0 group-hover:contrast-100 transition-all duration-700 ease-out group-hover:scale-105"
                     />
@@ -1137,7 +1187,7 @@ export default function AnandaPage({
                 >
                   <img
                     key={isResidential ? 'res-2' : 'comm-2'}
-                    src={isResidential ? aerialWindflowResidentialPark : airflowModernCampus}
+                    src={isResidential ? dualityImages.resWind : dualityImages.commWind}
                     alt={isResidential ? "Residential Park Windflow CFD Simulation" : "Commercial Airflow CFD Simulation"}
                     className="w-full h-full object-cover grayscale contrast-105 group-hover:grayscale-0 group-hover:contrast-100 transition-all duration-700 ease-out group-hover:scale-105"
                   />
@@ -1156,7 +1206,7 @@ export default function AnandaPage({
                 >
                   <img
                     key={isResidential ? 'res-3' : 'comm-3'}
-                    src={isResidential ? stormFloodedNeighborhood : rainyPlazaFloodModel}
+                    src={isResidential ? dualityImages.resFlood : dualityImages.commFlood}
                     alt={isResidential ? "Residential Neighborhood Storm Flood Simulation" : "Commercial Flood Hydrology Simulation"}
                     className="w-full h-full object-cover grayscale contrast-105 group-hover:grayscale-0 group-hover:contrast-100 transition-all duration-700 ease-out group-hover:scale-105"
                   />
@@ -1179,11 +1229,11 @@ export default function AnandaPage({
         {/* ======================================================== */}
         {/* 5. ARCHITECT & ENGINEERING PERSPECTIVES (TESTIMONIALS)   */}
         {/* ======================================================== */}
-        <div className="relative w-full py-6 sm:py-8 md:py-10">
+        <div className="relative w-full pt-12 sm:pt-[72px] lg:pt-[88px] pb-7 sm:pb-9 lg:pb-11">
           <AdminEditButton section="ananda" field="testimonials" label="Testimonials" />
           <ScrollReveal direction="left" distance={60} once={false} amount={0.2}>
             <h2 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-neutral-900 mb-8 sm:mb-12 md:mb-16 text-left">
-              {cmsAnanda?.perspectivesTitle || ap.perspectivesTitle || 'Architect & Engineering Perspectives'}
+              {isKn ? (ap.perspectivesTitle || 'Architect & Engineering Perspectives') : (cmsAnanda?.perspectivesTitle || ap.perspectivesTitle || 'Architect & Engineering Perspectives')}
             </h2>
           </ScrollReveal>
 
@@ -1232,10 +1282,10 @@ export default function AnandaPage({
         {/* ======================================================== */}
         {/* 6. BUILT ON ANANDA (SELECTED PROJECTS & CASE STUDIES)   */}
         {/* ======================================================== */}
-        <div className="relative w-full py-6 sm:py-8 md:py-10">
+        <div className="relative w-full py-7 sm:py-9 lg:py-11">
           <AdminEditButton section="ananda" field="caseStudies" label="Case Studies" />
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-normal tracking-tight text-neutral-900 mb-8 sm:mb-12 md:mb-16 text-left">
-            {cmsAnanda?.caseStudiesTitle || ap.caseStudiesTitle || 'Built on Ananda'}
+            {isKn ? (ap.caseStudiesTitle || 'Built on Ananda') : (cmsAnanda?.caseStudiesTitle || ap.caseStudiesTitle || 'Built on Ananda')}
           </h2>
 
           <div className="border border-black/10 overflow-hidden rounded-2xl md:rounded-none overflow-x-clip">
@@ -1441,17 +1491,17 @@ export default function AnandaPage({
         <div className="relative">
           <AdminEditButton section="ananda" field="cta" label="Consultation CTA" />
           <CommonCta
-            title={cmsAnanda?.cta?.title || ap.ctaTitle || 'Ready to shape the future?'}
-            subtitle={cmsAnanda?.cta?.desc || ap.ctaDesc || 'Deploy GPU ray-casting, aerodynamic wind CFD, and flood hydrology on your next architectural development with our engineering team.'}
-            buttonText={cmsAnanda?.cta?.buttonText || ap.ctaButton || 'Schedule Simulation Consultation'}
+            title={isKn ? (ap.ctaTitle || 'Ready to shape the future?') : (cmsAnanda?.cta?.title || ap.ctaTitle || 'Ready to shape the future?')}
+            subtitle={isKn ? (ap.ctaDesc || 'Deploy GPU ray-casting, aerodynamic wind CFD, and flood hydrology on your next architectural development with our engineering team.') : (cmsAnanda?.cta?.desc || ap.ctaDesc || 'Deploy GPU ray-casting, aerodynamic wind CFD, and flood hydrology on your next architectural development with our engineering team.')}
+            buttonText={isKn ? (ap.ctaButton || 'Schedule Simulation Consultation') : (cmsAnanda?.cta?.buttonText || ap.ctaButton || 'Schedule Simulation Consultation')}
             onButtonClick={() => {
               const targetKey = isResidential ? 'ananda-residential' : 'ananda';
               if (!isUserAuthorizedForProduct(user, targetKey)) {
                 openAuthModal({
-                  title: 'Sign In Required',
-                  message: 'Please sign in with your account to schedule a simulation consultation.',
+                  title: isKn ? (ap.signInRequiredTitle || 'Sign In Required') : 'Sign In Required',
+                  message: isKn ? (ap.signInRequiredMsg || 'Please sign in with your account to schedule a simulation consultation.') : 'Please sign in with your account to schedule a simulation consultation.',
                   productKey: targetKey,
-                  actionText: 'Sign In / Register',
+                  actionText: isKn ? (ap.signInAction || 'Sign In / Register') : 'Sign In / Register',
                 });
                 return;
               }
@@ -1742,7 +1792,7 @@ export default function AnandaPage({
                         type="button"
                         onClick={() => {
                           setModalStep('confirmed');
-                          showToast('Simulation review consultation confirmed! Calendar invite generated.', 'success');
+                          showToast(isKn ? (ap.toastConfirmed || 'Simulation review consultation confirmed! Calendar invite generated.') : 'Simulation review consultation confirmed! Calendar invite generated.', 'success');
                         }}
                         className="w-full mt-2 py-3.5 bg-black hover:bg-neutral-800 text-white text-xs font-medium rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md font-sans"
                       >

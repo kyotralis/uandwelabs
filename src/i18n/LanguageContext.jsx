@@ -2,8 +2,8 @@ import { createContext, useContext, useState, useEffect, useMemo, useCallback } 
 import { TRANSLATIONS } from './translations'
 
 export const GLOBAL_LOCALES = [
-  { code: 'en-in', label: 'India', region: 'India (English)', country: '🇮🇳' },
-  { code: 'en-us', label: 'USA', region: 'United States (English)', country: '🇺🇸' },
+  { code: 'en-in', label: 'English', region: 'English', country: '🌐' },
+  { code: 'kn-in', label: 'ಕನ್ನಡ', region: 'Kannada', country: '🇮🇳' },
 ]
 
 const LanguageContext = createContext(null)
@@ -22,6 +22,14 @@ export function LanguageProvider({ children }) {
     }
     return GLOBAL_LOCALES[0]
   })
+
+  const isKn = selectedLocale?.code === 'kn-in'
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = isKn ? 'kn' : 'en'
+    }
+  }, [isKn])
 
   const changeLocale = useCallback((localeOrCode) => {
     let nextLocale = localeOrCode
@@ -48,19 +56,20 @@ export function LanguageProvider({ children }) {
   }, [selectedLocale.code])
 
   const t = useMemo(() => {
-    return TRANSLATIONS[selectedLocale?.code] || TRANSLATIONS.en
-  }, [selectedLocale?.code])
+    return (isKn && TRANSLATIONS['kn-in']) ? TRANSLATIONS['kn-in'] : TRANSLATIONS.en
+  }, [isKn])
 
   const value = useMemo(
     () => ({
       locale: selectedLocale.code,
       selectedLocale,
+      isKn,
       t,
       setLocale: changeLocale,
       changeLanguage: changeLocale,
       locales: GLOBAL_LOCALES,
     }),
-    [selectedLocale, t, changeLocale]
+    [selectedLocale, isKn, t, changeLocale]
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
@@ -72,6 +81,7 @@ export function useTranslation() {
     return {
       locale: 'en-in',
       selectedLocale: GLOBAL_LOCALES[0],
+      isKn: false,
       t: TRANSLATIONS.en,
       setLocale: () => {},
       changeLanguage: () => {},

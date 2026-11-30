@@ -117,8 +117,8 @@ export default function AboutUsPage({
 
   const heroImage = cmsAbout?.hero?.image || 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433140/uandwelabs/cms/about_hero_studio_1795433139418.jpg'
   const heroHeadline = isKn
-    ? (ap.heroTitle?.line1 ? `${ap.heroTitle.line1} ${ap.heroTitle.line2 || ''}` : 'About UANDWE Labs. Where Ideas Become Real.')
-    : (cmsAbout?.hero?.headline || (ap.heroTitle?.line1 ? `${ap.heroTitle.line1} ${ap.heroTitle.line2 || ''}` : 'About UANDWE Labs. Where Ideas Become Real.'))
+    ? (ap.heroTitle?.line1 ? `${ap.heroTitle.line1} ${ap.heroTitle.line2 || ''}` : 'About UANDWE LABS. Where Ideas Become Real.')
+    : (cmsAbout?.hero?.headline || (ap.heroTitle?.line1 ? `${ap.heroTitle.line1} ${ap.heroTitle.line2 || ''}` : 'About UANDWE LABS. Where Ideas Become Real.'))
   const heroSubtitle = isKn
     ? (ap.heroSubtitle || 'We bridge generative intelligence, environmental physics, and precision engineering to design sustainable, future-ready realities that serve humanity with dignity.')
     : (cmsAbout?.hero?.subtitle || ap.heroSubtitle || 'We bridge generative intelligence, environmental physics, and precision engineering to design sustainable, future-ready realities that serve humanity with dignity.')
@@ -310,9 +310,9 @@ export default function AboutUsPage({
               <p className="text-base sm:text-lg text-neutral-700 font-normal leading-relaxed">
                 {isKn
                   ? (ap.originParagraph1 ||
-                      'UANDWE Labs began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.')
+                      'UANDWE LABS began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.')
                   : ((typeof cmsAbout?.mission === 'object' ? cmsAbout.mission.statement : cmsAbout?.mission) || ap.originParagraph1 ||
-                      'UANDWE Labs began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.')}
+                      'UANDWE LABS began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.')}
               </p>
             </div>
             <div className="lg:col-span-6">

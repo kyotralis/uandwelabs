@@ -116,7 +116,7 @@ export const TRANSLATIONS = {
       title1: 'What We',
       title2: 'Believe In',
       subtitle: 'Core Engineering Principles',
-      intro: 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE Labs, we build technology that endures.',
+      intro: 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE LABS, we build technology that endures.',
       principles: [
         {
           title: 'Simplicity',
@@ -1098,7 +1098,7 @@ export const TRANSLATIONS = {
     aboutPage: {
       badge: 'UANDWE RESEARCH LABS · OUR PURPOSE & CULTURE',
       heroTitle: {
-        line1: 'About UANDWE Labs.',
+        line1: 'About UANDWE LABS.',
         line2: 'Where Ideas Become Real.',
       },
       heroSubtitle:
@@ -1107,13 +1107,13 @@ export const TRANSLATIONS = {
       originBadge: 'OUR STORY & PURPOSE',
       originTitle: 'Technology Made for Real Life',
       originParagraph1:
-        'UANDWE Labs began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.',
+        'UANDWE LABS began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.',
       originParagraph2:
         'Our studio brings together dreamers, architects, craftspeople, and thinkers who care deeply about everyday life. Whether we are designing comfortable spaces where cool breezes flow naturally, or creating gentle devices that keep grandparents safe at home without cameras watching over them, we believe good technology should feel like second nature—protecting your dignity, respecting your peace of mind, and bringing people closer together.',
       principlesTitle: 'What We Believe In',
       principlesSubtitle: 'Core Engineering Principles',
       principlesIntro:
-        'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE Labs, we build technology that endures.',
+        'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE LABS, we build technology that endures.',
       principles: [
         {
           title: 'Simplicity',
@@ -1270,7 +1270,7 @@ export const TRANSLATIONS = {
       badge: 'UANDWE RESEARCH LABS · CAREERS & FELLOWSHIP',
       heroTitle: {
         line1: 'Build What Endures.',
-        line2: 'Careers at UANDWE Labs.',
+        line2: 'Careers at UANDWE LABS.',
       },
       heroSubtitle:
         'We are expanding our research and engineering branch in Bengaluru. We bring together hardware craftsmen and computational engineers building deep technology that truly endures.',
@@ -1299,7 +1299,7 @@ export const TRANSLATIONS = {
           desc: 'We dedicate our careers to solving problems that truly matter. Every system we ship is built to improve lives, respect privacy, and leave a positive, enduring mark on the world.',
         },
       ],
-      benchesTitle: 'Life Inside UANDWE Labs',
+      benchesTitle: 'Life Inside UANDWE LABS',
       benchesSubtitle: 'Where curious minds, warm conversations, and bold experiments turn into technology that touches everyday lives.',
       lifeBenches: [
         {
@@ -1547,7 +1547,7 @@ export const TRANSLATIONS = {
       title1: 'ನಾವು ನಂಬುವ',
       title2: 'ತತ್ವಗಳು',
       subtitle: 'ಮೂಲ ಎಂಜಿನಿಯರಿಂಗ್ ಸಿದ್ಧಾಂತಗಳು',
-      intro: 'ಉತ್ತಮ ಉತ್ಪನ್ನಗಳು ಸ್ಪಷ್ಟ ಚಿಂತನೆ, ಉದ್ದೇಶಪೂರ್ವಕ ವಿನ್ಯಾಸ ಮತ್ತು ಪ್ರತಿಯೊಂದು ಸೂಕ್ಷ್ಮ ವಿವರವನ್ನೂ ಸರಿಯಾಗಿ ನಿರ್ಮಿಸುವ ಬದ್ಧತೆಯಿಂದ ಹುಟ್ಟುತ್ತವೆ. UANDWE Labs ನಲ್ಲಿ ನಾವು ದೀರ್ಘಕಾಲ ಬಾಳುವ ತಂತ್ರಜ್ಞಾನವನ್ನು ನಿರ್ಮಿಸುತ್ತೇವೆ.',
+      intro: 'ಉತ್ತಮ ಉತ್ಪನ್ನಗಳು ಸ್ಪಷ್ಟ ಚಿಂತನೆ, ಉದ್ದೇಶಪೂರ್ವಕ ವಿನ್ಯಾಸ ಮತ್ತು ಪ್ರತಿಯೊಂದು ಸೂಕ್ಷ್ಮ ವಿವರವನ್ನೂ ಸರಿಯಾಗಿ ನಿರ್ಮಿಸುವ ಬದ್ಧತೆಯಿಂದ ಹುಟ್ಟುತ್ತವೆ. UANDWE LABS ನಲ್ಲಿ ನಾವು ದೀರ್ಘಕಾಲ ಬಾಳುವ ತಂತ್ರಜ್ಞಾನವನ್ನು ನಿರ್ಮಿಸುತ್ತೇವೆ.',
       principles: [
         {
           title: 'ಸರಳತೆ',
@@ -2522,7 +2522,7 @@ export const TRANSLATIONS = {
       backAria: 'ಹಿಂದಿನ ಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ',
       badge: 'UANDWE ಸಂಶೋಧನಾ ಲ್ಯಾಬ್ಸ್ · ನಮ್ಮ ಉದ್ದೇಶ ಮತ್ತು ಸಂಸ್ಕೃತಿ',
       heroTitle: {
-        line1: 'UANDWE Labs ಬಗ್ಗೆ.',
+        line1: 'UANDWE LABS ಬಗ್ಗೆ.',
         line2: 'ಆಲೋಚನೆಗಳು ನೈಜವಾಗುವ ತಾಣ.',
       },
       heroSubtitle: 'ಮಾನವನ ಗೌರವವನ್ನು ಕಾಪಾಡುವ ಸುಸ್ಥಿರ, ಭವಿಷ್ಯಕ್ಕೆ ಸಿದ್ಧವಾದ ನೈಜತೆಯನ್ನು ವಿನ್ಯಾಸಗೊಳಿಸಲು ನಾವು ಜನರೇಟಿವ್ ಬುದ್ಧಿಮತ್ತೆ, ಪರಿಸರ ಭೌತಶಾಸ್ತ್ರ ಮತ್ತು ನಿಖರ ಎಂಜಿನಿಯರಿಂಗ್ ಅನ್ನು ಬೆಸೆಯುತ್ತೇವೆ.',
@@ -2530,7 +2530,7 @@ export const TRANSLATIONS = {
       originBadge: 'ನಮ್ಮ ಕಥೆ ಮತ್ತು ಉದ್ದೇಶ',
       originTitle: 'ನಿಜ ಜೀವನಕ್ಕಾಗಿ ನಿರ್ಮಿತ ತಂತ್ರಜ್ಞಾನ',
       studioStoriesTitle: 'ಕಲ್ಪನೆಗಳು ರೂಪುಗೊಳ್ಳುವ ತಾಣ',
-      originParagraph1: 'ಬೆಂಗಳೂರಿನಲ್ಲಿ UANDWE Labs ಒಂದು ಸರಳ ಆಲೋಚನೆಯೊಂದಿಗೆ ಆರಂಭವಾಯಿತು: ತಂತ್ರಜ್ಞಾನವು ನಿಮ್ಮ ಗಮನವನ್ನು ಸೆಳೆಯುವ ಬದಲು ನೈಜ ಜಗತ್ತನ್ನು ಬದುಕಲು ಉತ್ತಮ ಸ್ಥಳವನ್ನಾಗಿ ಮಾಡಿದರೆ ಹೇಗಿರುತ್ತದೆ? ಅಂತ್ಯವಿಲ್ಲದ ನೋಟಿಫಿಕೇಶನ್‌ಗಳು ಮತ್ತು ಡಿಜಿಟಲ್ ಗದ್ದಲದ ನಡುವೆ, ನಿತ್ಯ ಜೀವನದಲ್ಲಿ ಸ್ಪರ್ಶಿಸಬಹುದಾದ ಮತ್ತು ನಂಬಬಹುದಾದ ವಸ್ತುಗಳನ್ನು ನಿರ್ಮಿಸುವುದು ನಮ್ಮ ಪ್ರೀತಿ.',
+      originParagraph1: 'ಬೆಂಗಳೂರಿನಲ್ಲಿ UANDWE LABS ಒಂದು ಸರಳ ಆಲೋಚನೆಯೊಂದಿಗೆ ಆರಂಭವಾಯಿತು: ತಂತ್ರಜ್ಞಾನವು ನಿಮ್ಮ ಗಮನವನ್ನು ಸೆಳೆಯುವ ಬದಲು ನೈಜ ಜಗತ್ತನ್ನು ಬದುಕಲು ಉತ್ತಮ ಸ್ಥಳವನ್ನಾಗಿ ಮಾಡಿದರೆ ಹೇಗಿರುತ್ತದೆ? ಅಂತ್ಯವಿಲ್ಲದ ನೋಟಿಫಿಕೇಶನ್‌ಗಳು ಮತ್ತು ಡಿಜಿಟಲ್ ಗದ್ದಲದ ನಡುವೆ, ನಿತ್ಯ ಜೀವನದಲ್ಲಿ ಸ್ಪರ್ಶಿಸಬಹುದಾದ ಮತ್ತು ನಂಬಬಹುದಾದ ವಸ್ತುಗಳನ್ನು ನಿರ್ಮಿಸುವುದು ನಮ್ಮ ಪ್ರೀತಿ.',
       originParagraph2: 'ನಮ್ಮ ಸ್ಟುಡಿಯೋ ಕನಸುಗಾರರು, ವಾಸ್ತುಶಿಲ್ಪಿಗಳು, ಕುಶಲಕರ್ಮಿಗಳು ಮತ್ತು ಚಿಂತಕರನ್ನು ಒಟ್ಟುಗೂಡಿಸುತ್ತದೆ. ತಂಪಾದ ಗಾಳಿ ಸಹಜವಾಗಿ ಹರಿಯುವ ಮನೆಗಳನ್ನು ವಿನ್ಯಾಸಗೊಳಿಸುವುದಾಗಲಿ, ಕ್ಯಾಮೆರಾಗಳಿಲ್ಲದೆ ಹಿರಿಯರನ್ನು ಮನೆಯಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿಡುವ ಸಾಧನಗಳನ್ನು ನಿರ್ಮಿಸುವುದಾಗಲಿ — ಉತ್ತಮ ತಂತ್ರಜ್ಞಾನವು ನಿಮ್ಮ ಗೌರವ ಮತ್ತು ಮನಶ್ಯಾಂತಿಯನ್ನು ಕಾಪಾಡಬೇಕು ಎಂದು ನಾವು ನಂಬುತ್ತೇವೆ.',
       studioStories: [
         {
@@ -2714,7 +2714,7 @@ export const TRANSLATIONS = {
       toastSubmitted: 'ಅರ್ಜಿ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ! ಉಲ್ಲೇಖ #',
       heroTitle: {
         line1: 'ಬಾಳುವಂತಹದನ್ನು ನಿರ್ಮಿಸಿ.',
-        line2: 'UANDWE Labs ನಲ್ಲಿ ವೃತ್ತಿಜೀವನ.',
+        line2: 'UANDWE LABS ನಲ್ಲಿ ವೃತ್ತಿಜೀವನ.',
       },
       heroSubtitle: 'ಬೆಂಗಳೂರಿನಲ್ಲಿರುವ ನಮ್ಮ ಸಂಶೋಧನಾ ಶಾಖೆಯನ್ನು ನಾವು ವಿಸ್ತರಿಸುತ್ತಿದ್ದೇವೆ. ದೀರ್ಘಕಾಲ ಬಾಳುವ ಡೀಪ್-ಟೆಕ್ ನಿರ್ಮಿಸುವ ಹಾರ್ಡ್‌ವೇರ್ ತಜ್ಞರು ಮತ್ತು ಗಣನಾ ಎಂಜಿನಿಯರ್‌ಗಳನ್ನು ನಾವು ಒಟ್ಟುಗೂಡಿಸುತ್ತೇವೆ.',
       heroCta: 'ಲಭ್ಯವಿರುವ ಹುದ್ದೆಗಳನ್ನು ನೋಡಿ',
@@ -2742,7 +2742,7 @@ export const TRANSLATIONS = {
           desc: 'ನಿಜವಾಗಿಯೂ ಮುಖ್ಯವಾದ ಸಮಸ್ಯೆಗಳನ್ನು ಪರಿಹರಿಸಲು ನಾವು ಶ್ರಮಿಸುತ್ತೇವೆ. ನಾವು ನಿರ್ಮಿಸುವ ಪ್ರತಿಯೊಂದು ವ್ಯವಸ್ಥೆಯೂ ಜೀವನವನ್ನು ಸುಧಾರಿಸಲು ಮತ್ತು ಗೌಪ್ಯತೆಯನ್ನು ಗೌರವಿಸಲು ರೂಪಿತವಾಗಿದೆ.',
         },
       ],
-      benchesTitle: 'UANDWE Labs ಒಳಗಿನ ಜೀವನ',
+      benchesTitle: 'UANDWE LABS ಒಳಗಿನ ಜೀವನ',
       benchesSubtitle: 'ಕುತೂಹಲಭರಿತ ಮನಸ್ಸುಗಳು, ಆತ್ಮೀಯ ಸಂಭಾಷಣೆಗಳು ಮತ್ತು ದಿಟ್ಟ ಪ್ರಯೋಗಗಳು ನಿತ್ಯಜೀವನವನ್ನು ಸ್ಪರ್ಶಿಸುವ ತಂತ್ರಜ್ಞಾನವಾಗುವ ತಾಣ.',
       lifeBenches: [
         {

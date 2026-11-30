@@ -4,8 +4,6 @@ import {
   Search,
   Radio,
   Shield,
-  Play,
-  Pause,
   Clock,
   Eye,
   Zap,
@@ -76,45 +74,13 @@ const DARA_HERO_SLIDES = [
   },
 ]
 
-const EQUALIZER_HEIGHTS = [35, 75, 40, 95, 60, 85, 45, 90, 30, 70, 50, 80]
-
 const PREVIEW_LANGUAGES = [
-  {
-    code: 'en',
-    label: 'English (India)',
-    text: 'Good morning, Mother. It is 7:00 AM. Time for 1 tablet of Amlodipine with warm water.',
-    phonetic: 'Good morning, Mother. It is 7:00 AM. Time for 1 tablet of Amlodipine with warm water.',
-  },
-  {
-    code: 'hi',
-    label: 'हिंदी (Hindi)',
-    text: 'नमस्ते माताजी। सुबह के 7 बज रहे हैं। कृपया अपनी दवा गुनगुने पानी के साथ लें।',
-    phonetic: 'Namaste Maataji. Subah ke saat baj rahe hain. Kripaya apni davaa gungune paani ke saath len.',
-  },
-  {
-    code: 'ta',
-    label: 'தமிழ் (Tamil)',
-    text: 'காலை வணக்கம் அம்மா. காலை 7 மணி. மாத்திரையை வெதுவெதுப்பான நீரில் உட்கொள்ளவும்.',
-    phonetic: 'Kaalai vanakkam Amma. Kaalai ezhu mani. Maatthiraiyai vedhuvedhuppaana neeril udkollavum.',
-  },
-  {
-    code: 'kn',
-    label: 'ಕನ್ನಡ (Kannada)',
-    text: 'ಶುಭೋದಯ ಅಮ್ಮಾ. ಬೆಳಗಿನ 7 ಗಂಟೆ. ದಯವಿಟ್ಟು ಮಾತ್ರೆ ತೆಗೆದುಕೊಳ್ಳಿ.',
-    phonetic: 'Shubhodaya Amma. Belagina elu gante. Dayavittu maatre tegedukolli.',
-  },
-  {
-    code: 'te',
-    label: 'తెలుగు (Telugu)',
-    text: 'శుభోదయం అమ్మా. ఉదయం 7:00 గంటలు. దయచేసి గోరువెచ్చని నీటితో మాత్ర తీసుకోండి.',
-    phonetic: 'Shubhodayam Amma. Udayam edu gantalu. Dayachesi goruvecchani neetitho maatra teesukondi.',
-  },
-  {
-    code: 'ml',
-    label: 'മലയാളം (Malayalam)',
-    text: 'സുപ്രഭാതം അമ്മേ. ഇപ്പോൾ രാവിലെ 7:00 മണി. ദയവായി ചൂടുവെള്ളത്തിൽ ഗുളിക കഴിക്കുക.',
-    phonetic: 'Suprabhaatham Amme. Ippol raavile ezhu mani. Dayavaayi chooduvellatthil gulika kazhikkyuka.',
-  },
+  { code: 'en', label: 'English (India)' },
+  { code: 'hi', label: 'हिंदी (Hindi)' },
+  { code: 'ta', label: 'தமிழ் (Tamil)' },
+  { code: 'kn', label: 'ಕನ್ನಡ (Kannada)' },
+  { code: 'te', label: 'తెలుగు (Telugu)' },
+  { code: 'ml', label: 'മലയാളം (Malayalam)' },
 ]
 
 const DARA_GALLERY = [
@@ -228,7 +194,6 @@ export default function DaraPage({
 
   const [modalOpen, setModalOpen] = useState(false)
   const [activeLangIndex, setActiveLangIndex] = useState(0)
-  const [isPlayingVoice, setIsPlayingVoice] = useState(false)
   const [clockRef, clockInView] = useAnandaInView(220)
 
   // Multi-Slide WebGL Morph Hero States
@@ -411,7 +376,6 @@ export default function DaraPage({
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel()
     }
-    setIsPlayingVoice(false)
   }
 
   useEffect(() => {
@@ -450,11 +414,8 @@ export default function DaraPage({
     )
   }
 
-  const speakWithSpeechSynthesis = (text, voiceObj, langTag, runId) => {
+  const speakWithSpeechSynthesis = (text, voiceObj, langTag) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setTimeout(() => {
-        if (playbackRunIdRef.current === runId) setIsPlayingVoice(false)
-      }, 3000)
       return
     }
     window.speechSynthesis.cancel()
@@ -463,31 +424,19 @@ export default function DaraPage({
     utterance.lang = voiceObj?.lang || langTag
     utterance.rate = 0.92
     utterance.pitch = 1.02
-    utterance.onend = () => {
-      if (playbackRunIdRef.current === runId) setIsPlayingVoice(false)
-    }
-    utterance.onerror = () => {
-      if (playbackRunIdRef.current === runId) setIsPlayingVoice(false)
-    }
     window.speechSynthesis.speak(utterance)
   }
 
-  const playVoiceSample = async ({ lang, text, phoneticText, forcePlay = false }) => {
-    if (isPlayingVoice && !forcePlay) {
-      stopActiveVoice()
-      return
-    }
-
+  const playVoiceSample = async ({ lang, text, phoneticText }) => {
     stopActiveVoice()
     const runId = playbackRunIdRef.current
-    setIsPlayingVoice(true)
 
     const nativeVoice = findBrowserVoice(lang.code)
     const targetTag = lang.code === 'en' ? 'en-IN' : `${lang.code}-IN`
 
     // 1. If browser has an installed/cloud voice for this exact language, use it
     if (nativeVoice) {
-      speakWithSpeechSynthesis(text, nativeVoice, targetTag, runId)
+      speakWithSpeechSynthesis(text, nativeVoice, targetTag)
       return
     }
 
@@ -509,12 +458,11 @@ export default function DaraPage({
           activeAudioRef.current = audio
           audio.onended = () => {
             URL.revokeObjectURL(blobUrl)
-            if (playbackRunIdRef.current === runId) setIsPlayingVoice(false)
           }
           audio.onerror = () => {
             URL.revokeObjectURL(blobUrl)
             if (playbackRunIdRef.current === runId) {
-              speakWithSpeechSynthesis(phoneticText || lang.phonetic || text, findBrowserVoice('en'), 'en-IN', runId)
+              speakWithSpeechSynthesis(phoneticText || text, findBrowserVoice('en'), 'en-IN')
             }
           }
           await audio.play()
@@ -527,17 +475,7 @@ export default function DaraPage({
 
     // 3. Guaranteed zero-silence offline fallback: speak Romanized regional phrasing
     if (playbackRunIdRef.current !== runId) return
-    speakWithSpeechSynthesis(phoneticText || lang.phonetic || text, findBrowserVoice('en'), 'en-IN', runId)
-  }
-
-  const handleToggleVoice = (customText, targetLangIdx = activeLangIndex, forcePlay = false) => {
-    const lang = PREVIEW_LANGUAGES[targetLangIdx] || PREVIEW_LANGUAGES[0]
-    playVoiceSample({
-      lang,
-      text: customText || lang.text,
-      phoneticText: customText ? undefined : lang.phonetic,
-      forcePlay,
-    })
+    speakWithSpeechSynthesis(phoneticText || text, findBrowserVoice('en'), 'en-IN')
   }
 
   const handleAnnounceTime = (targetLangIdx = activeLangIndex) => {
@@ -579,7 +517,7 @@ export default function DaraPage({
       phoneticTime = mins === 0 ? `Ippol samayam ${periodPh} ${h12} mani.` : `Ippol samayam ${periodPh} ${h12} mani ${mins} minute.`
     }
     showToast(isKn ? `${dp.announcingTime || 'ಸಮಯ ಘೋಷಿಸಲಾಗುತ್ತಿದೆ:'} ${lang.label}` : `Announcing live time in ${lang.label}`, 'info')
-    playVoiceSample({ lang, text: announceText, phoneticText: phoneticTime, forcePlay: true })
+    playVoiceSample({ lang, text: announceText, phoneticText: phoneticTime })
   }
 
   return (
@@ -764,39 +702,15 @@ export default function DaraPage({
               </div>
 
               {/* Action Bar */}
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+              <div className="pt-2">
                 <button
                   onClick={() => handleAnnounceTime(activeLangIndex)}
-                  className={`px-6 py-3.5 bg-black hover:bg-neutral-800 text-white text-xs font-mono uppercase transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${isKn ? 'tracking-normal' : 'tracking-wider'}`}
+                  className={`w-full sm:w-auto px-6 py-3.5 bg-black hover:bg-neutral-800 text-white text-xs font-mono uppercase transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer ${isKn ? 'tracking-normal' : 'tracking-wider'}`}
                 >
                   <Volume2 size={16} />
                   <span>{clockData.pressToAnnounce || dp.pressToAnnounce || 'PRESS TO ANNOUNCE CURRENT TIME'}</span>
                 </button>
-
-                <div className="flex items-center justify-between sm:justify-end gap-4">
-                  <button
-                    onClick={() => handleToggleVoice()}
-                    className="p-3 bg-white border border-black/10 hover:border-black text-neutral-900 transition-colors cursor-pointer"
-                    title={isPlayingVoice ? (dp.stopVoice || "Stop voice") : (dp.playVoice || "Play medicine reminder speech")}
-                  >
-                    {isPlayingVoice ? <Pause size={16} /> : <Play size={16} />}
-                  </button>
-
-                  <div className="flex items-center gap-1 h-6">
-                    {EQUALIZER_HEIGHTS.map((h, i) => (
-                      <span
-                        key={i}
-                        className={`w-0.5 transition-all duration-300 ${isPlayingVoice ? 'bg-black' : 'bg-neutral-300'}`}
-                        style={{ height: isPlayingVoice ? `${h}%` : '25%' }}
-                      />
-                    ))}
-                  </div>
-                </div>
               </div>
-
-              <p className="text-xs text-neutral-500 italic pt-1">
-                "{PREVIEW_LANGUAGES[activeLangIndex].text}"
-              </p>
             </ScrollReveal>
           </div>
         </div>

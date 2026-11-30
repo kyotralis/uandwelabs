@@ -157,7 +157,7 @@ export const DEFAULT_CMS_DATA = {
       "title1": "What We",
       "title2": "Believe In",
       "subtitle": "Core Engineering Principles",
-      "intro": "Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE Labs, we build technology that endures.",
+      "intro": "Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE LABS, we build technology that endures.",
       "items": [
         {
           "id": "simplicity",

@@ -44,8 +44,8 @@ export default function CareersPage({
 
   const heroImage = (typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.image) || 'https://res.cloudinary.com/fukpn05e/image/upload/v1795433142/uandwelabs/cms/about_team_discussion_1795433140845.jpg'
   const heroHeadline = isKn
-    ? (cp.heroTitle?.line1 ? `${cp.heroTitle.line1} ${cp.heroTitle.line2 || ''}` : 'Build What Endures. Careers at UANDWE Labs.')
-    : ((typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.headline) || (cp.heroTitle?.line1 ? `${cp.heroTitle.line1} ${cp.heroTitle.line2 || ''}` : 'Build What Endures. Careers at UANDWE Labs.'))
+    ? (cp.heroTitle?.line1 ? `${cp.heroTitle.line1} ${cp.heroTitle.line2 || ''}` : 'Build What Endures. Careers at UANDWE LABS.')
+    : ((typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.headline) || (cp.heroTitle?.line1 ? `${cp.heroTitle.line1} ${cp.heroTitle.line2 || ''}` : 'Build What Endures. Careers at UANDWE LABS.'))
   const heroSubtitle = isKn
     ? (cp.heroSubtitle || 'We are expanding our research and engineering branch in Bengaluru. We bring together hardware craftsmen and computational engineers building deep technology that truly endures.')
     : ((typeof cmsCareers === 'object' && !Array.isArray(cmsCareers) && cmsCareers?.hero?.subtitle) || cp.heroSubtitle || 'We are expanding our research and engineering branch in Bengaluru. We bring together hardware craftsmen and computational engineers building deep technology that truly endures.')
@@ -589,7 +589,7 @@ export default function CareersPage({
             }}
           >
             <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
-              {cp.benchesTitle || 'Life Inside UANDWE Labs'}
+              {cp.benchesTitle || 'Life Inside UANDWE LABS'}
             </h2>
           </div>
 

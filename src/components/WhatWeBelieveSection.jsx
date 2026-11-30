@@ -157,8 +157,8 @@ export default function WhatWeBelieveSection() {
             <div className="mb-6 sm:mb-8">
               <p className="text-base sm:text-lg text-slate-600 font-sans leading-relaxed max-w-md select-text">
                 {isKn
-                  ? (b.intro || 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE Labs, we build technology that endures.')
-                  : (beliefsData.intro || beliefsData.desc || beliefsData.description || b.intro || 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE Labs, we build technology that endures.')}
+                  ? (b.intro || 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE LABS, we build technology that endures.')
+                  : (beliefsData.intro || beliefsData.desc || beliefsData.description || b.intro || 'Great products begin with clear thinking, purposeful design, and an uncompromising commitment to getting the details right. At UANDWE LABS, we build technology that endures.')}
               </p>
             </div>
 

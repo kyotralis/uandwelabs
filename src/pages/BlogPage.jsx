@@ -252,7 +252,7 @@ export default function BlogPage({
         {/* Dynamic Image with subtle overlay */}
         <div className="absolute inset-0 z-0">
           <img
-            src="https://res.cloudinary.com/fukpn05e/image/upload/v1795505931/uandwelabs/cms/building-2_1795505930761.jpg"
+            src="https://res.cloudinary.com/fukpn05e/image/upload/v1796203091/uandwelabs/cms/blogs_hero_1796203085963.webp"
             alt="UandWe Labs Perspectives & Stories"
             loading="eager"
             fetchPriority="high"

@@ -228,7 +228,13 @@ export default function Header({
       productSet.add(user.selectedProduct)
     }
 
-    // 2. Saved accounts with the same email
+    // 2. DB-backed login counts for each product workspace
+    if (Number(user.commercialLogins) > 0) productSet.add('ananda')
+    if (Number(user.residencyLogins) > 0) productSet.add('ananda-residential')
+    if (Number(user.daraLogins) > 0) productSet.add('dara')
+    if (Number(user.auraLogins) > 0) productSet.add('aura')
+
+    // 3. In-memory saved accounts with the same email
     if (Array.isArray(savedAccounts)) {
       savedAccounts.forEach((acc) => {
         if (acc?.email?.toLowerCase() === userEmail && acc?.selectedProduct) {
@@ -237,17 +243,6 @@ export default function Header({
       })
     }
 
-    // 3. Persistent logged products registry from localStorage
-    try {
-      const stored = localStorage.getItem(`uandwe_products_${userEmail}`)
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed)) {
-          parsed.forEach((p) => productSet.add(p))
-        }
-      }
-    } catch {}
-
     // Fallback if empty: default to 'ananda'
     if (productSet.size === 0) {
       productSet.add('ananda')
@@ -255,21 +250,6 @@ export default function Header({
 
     return Array.from(productSet)
   }, [user, savedAccounts])
-
-  // Synchronize localStorage with newly logged products
-  useEffect(() => {
-    if (user?.email && user?.selectedProduct) {
-      const userEmail = user.email.toLowerCase()
-      try {
-        const key = `uandwe_products_${userEmail}`
-        const existing = JSON.parse(localStorage.getItem(key) || '[]')
-        if (!existing.includes(user.selectedProduct)) {
-          const updated = [...existing, user.selectedProduct]
-          localStorage.setItem(key, JSON.stringify(updated))
-        }
-      } catch {}
-    }
-  }, [user?.email, user?.selectedProduct])
 
   const handleSelectProduct = (prodKey) => {
     setUserMenuOpen(false)
@@ -1297,6 +1277,16 @@ export default function Header({
               >
                 {navCareers || t?.careers || 'Careers'}
               </button>
+
+              {typeof window !== 'undefined' && (window.location.search.includes('admin=true') || window.self !== window.top) && (
+                <button
+                  type="button"
+                  onClick={() => window.parent?.postMessage({ type: 'OPEN_ANALYTICS' }, '*')}
+                  className="px-3 py-1.5 xl:py-2 text-[13.5px] xl:text-[15px] font-medium tracking-normal rounded-full transition-all duration-200 cursor-pointer text-slate-700 hover:text-black hover:bg-slate-100/80"
+                >
+                  Analytics
+                </button>
+              )}
 
             </nav>
           </div>

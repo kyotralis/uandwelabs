@@ -484,9 +484,9 @@ export default function CareersPage({
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            className="w-full h-full object-cover grayscale opacity-75 scale-100 hover:scale-105 transition-transform duration-1000"
+            className="w-full h-full object-cover scale-100 hover:scale-105 transition-transform duration-1000"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/30 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-transparent pointer-events-none" />
         </div>
 
         <div className="relative z-10 w-full max-w-[1560px] mx-auto flex flex-col justify-end">

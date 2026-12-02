@@ -142,8 +142,8 @@ export function ProductHero({
 // 2. PRODUCT GALLERY (DYNAMIC RESPONSIVE MULTI-COLUMN)
 // ========================================================
 export function ProductGallery({ items = [], topPadding = 'pt-7 sm:pt-9 lg:pt-11', className = '' }) {
-  if (!items || items.length === 0) return null
   const [ref, inView] = useAnandaInView(220)
+  if (!items || items.length === 0) return null
 
   const gridClass =
     items.length === 2

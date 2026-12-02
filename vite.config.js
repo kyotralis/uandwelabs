@@ -77,6 +77,7 @@ export default defineConfig({
     localTtsDevPlugin(),
   ],  
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
@@ -100,9 +101,6 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('three')) {
-              return 'vendor-three'
-            }
             if (id.includes('framer-motion')) {
               return 'vendor-framer'
             }

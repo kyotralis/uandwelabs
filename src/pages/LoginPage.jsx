@@ -73,21 +73,11 @@ export default function LoginPage({
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
   const [agreeTerms, setAgreeTerms] = useState(true)
-  const [formData, setFormData] = useState(() => {
-    let email = ''
-    try {
-      const activeRaw = localStorage.getItem('uandwe_user')
-      if (activeRaw) {
-        const u = JSON.parse(activeRaw)
-        if (u?.email) email = u.email
-      }
-    } catch {}
-    return {
-      name: '',
-      email,
-      password: '',
-      confirmPassword: '',
-    }
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
   })
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)

@@ -6,6 +6,36 @@ export const GLOBAL_LOCALES = [
   { code: 'kn-in', label: 'ಕನ್ನಡ', region: 'Kannada', country: '🇮🇳' },
 ]
 
+let cachedKnTranslations = null
+let knLoadPromise = null
+
+function loadKannadaTranslations() {
+  if (cachedKnTranslations) return Promise.resolve(cachedKnTranslations)
+  if (!knLoadPromise) {
+    knLoadPromise = import('./translations.kn').then((mod) => {
+      cachedKnTranslations = mod.knTranslations
+      return cachedKnTranslations
+    })
+  }
+  return knLoadPromise
+}
+
+export async function preloadSavedLocale() {
+  if (typeof window === 'undefined') return null
+  try {
+    const saved = localStorage.getItem('uandwe_locale')
+    if (saved) {
+      const parsed = JSON.parse(saved)
+      if (parsed?.code === 'kn-in') {
+        return await loadKannadaTranslations()
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return null
+}
+
 const LanguageContext = createContext(null)
 
 export function LanguageProvider({ children }) {
@@ -22,6 +52,7 @@ export function LanguageProvider({ children }) {
     }
     return GLOBAL_LOCALES[0]
   })
+  const [knDict, setKnDict] = useState(() => cachedKnTranslations)
 
   const isKn = selectedLocale?.code === 'kn-in'
 
@@ -29,7 +60,14 @@ export function LanguageProvider({ children }) {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = isKn ? 'kn' : 'en'
     }
-  }, [isKn])
+    if (isKn && !knDict) {
+      let active = true
+      loadKannadaTranslations().then((loaded) => {
+        if (active && loaded) setKnDict(loaded)
+      })
+      return () => { active = false }
+    }
+  }, [isKn, knDict])
 
   const changeLocale = useCallback((localeOrCode) => {
     let nextLocale = localeOrCode
@@ -56,8 +94,8 @@ export function LanguageProvider({ children }) {
   }, [selectedLocale.code])
 
   const t = useMemo(() => {
-    return (isKn && TRANSLATIONS['kn-in']) ? TRANSLATIONS['kn-in'] : TRANSLATIONS.en
-  }, [isKn])
+    return (isKn && knDict) ? knDict : TRANSLATIONS.en
+  }, [isKn, knDict])
 
   const value = useMemo(
     () => ({

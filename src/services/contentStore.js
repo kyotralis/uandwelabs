@@ -30,18 +30,6 @@ const API_BASE =
     ? window.__CMS_API_URL
     : (import.meta.env?.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api/cms` : '/api/cms')
 
-// Local storage cache key for instant refresh persistence
-const CMS_CACHE_KEY = 'uandwe_cms_cache'
-
-// Helper to persist CMS state in browser localStorage
-function persistToLocalCache(data) {
-  if (typeof window !== 'undefined' && data) {
-    try {
-      localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(data))
-    } catch {}
-  }
-}
-
 // In-memory multi-tab broadcast (for instant live preview across tabs)
 function broadcastCmsSync(data) {
   if (typeof BroadcastChannel !== 'undefined') {
@@ -358,6 +346,18 @@ export const DEFAULT_CMS_DATA = {
       "subtitle": "Physical AI",
       "description": "Smart cameras and vehicle analytics powered by edge AI—delivering real-time visibility, threat detection, and proactive security.",
       "buttonText": "EXPLORE AURA"
+    },
+    "contactSection": {
+      "title": "Start a Conversation.",
+      "subtitle": "Have a question, enterprise partnership proposal, or research inquiry? Connect directly with our engineering office in Bengaluru.",
+      "nameLabel": "Your Name",
+      "namePlaceholder": "e.g. Aarav Nair",
+      "inputEmailLabel": "Your Email",
+      "emailPlaceholder": "you@organization.com",
+      "messageLabel": "How Can We Help?",
+      "messagePlaceholder": "Tell us briefly about your project, timeline, or question...",
+      "submitBtn": "Connect With Us",
+      "recipientEmail": "recruit@uandwelabs.com"
     }
   },
   "aura": {
@@ -1499,28 +1499,40 @@ export function deepMerge(target, source) {
 }
 
 let isCmsLoadedFromServer = false
+let inFlightFetchPromise = null
+let initialFetchPromise = null
 
 export function isCmsLoaded() {
   return isCmsLoadedFromServer
 }
 
-// Helper to retrieve initial CMS data from localStorage cache merged with default seed
+/**
+ * Waits for the initial database CMS fetch before first paint so updated content
+ * renders immediately on refresh without flashing old seed/cached values.
+ */
+export async function waitForInitialCms(timeoutMs = 2500) {
+  if (isCmsLoadedFromServer) return true
+  const pending = initialFetchPromise || fetchCmsFromServer()
+  try {
+    await Promise.race([
+      pending,
+      new Promise((resolve) => setTimeout(resolve, timeoutMs)),
+    ])
+  } catch {}
+  return isCmsLoadedFromServer
+}
+
+// Initialize in-memory CMS store from default seed (cleared of any legacy localStorage CMS cache)
 function getInitialCmsData() {
   if (typeof window !== 'undefined') {
     try {
-      const cached = localStorage.getItem(CMS_CACHE_KEY)
-      if (cached) {
-        const parsed = JSON.parse(cached)
-        if (parsed && typeof parsed === 'object') {
-          return deepMerge(DEFAULT_CMS_DATA, parsed)
-        }
-      }
+      localStorage.removeItem('uandwe_cms_cache')
     } catch {}
   }
   return JSON.parse(JSON.stringify(DEFAULT_CMS_DATA))
 }
 
-// Runtime CMS memory store initialized from local cache (for instant refresh retention) and synchronized with backend
+// Runtime CMS memory store synchronized with backend database
 let memoryCmsData = getInitialCmsData()
 
 // Global listeners for live admin updates and server synchronization
@@ -1529,7 +1541,6 @@ if (typeof window !== 'undefined') {
   window.addEventListener('message', (e) => {
     if (e.data?.type === 'CMS_UPDATE' && e.data.cms) {
       memoryCmsData = deepMerge(DEFAULT_CMS_DATA, e.data.cms)
-      persistToLocalCache(memoryCmsData)
       isCmsLoadedFromServer = true
       broadcastCmsSync(memoryCmsData)
       window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
@@ -1545,7 +1556,6 @@ if (typeof window !== 'undefined') {
       bc.onmessage = (e) => {
         if (e.data?.type === 'CMS_SYNC' && e.data.data) {
           memoryCmsData = deepMerge(DEFAULT_CMS_DATA, e.data.data)
-          persistToLocalCache(memoryCmsData)
           isCmsLoadedFromServer = true
           window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
         }
@@ -1554,7 +1564,7 @@ if (typeof window !== 'undefined') {
   }
 
   // 3. Automatically fetch published CMS data directly from database immediately on initial page load
-  fetchCmsFromServer()
+  initialFetchPromise = fetchCmsFromServer()
 
   // 4. Auto-sync whenever user switches back to this tab (instant live update without needing F5 refresh)
   window.addEventListener('focus', () => {
@@ -1567,12 +1577,12 @@ if (typeof window !== 'undefined') {
     }
   })
 
-  // 5. Periodic background sync (checks every 10 seconds while active)
+  // 5. Periodic background sync (checks every 60 seconds while active)
   setInterval(() => {
     if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
       fetchCmsFromServer()
     }
-  }, 10000)
+  }, 60000)
 }
 
 // ==========================================
@@ -1587,7 +1597,6 @@ export function getCmsData() {
  */
 export function saveCmsData(nextData, passcode = 'uandwe2026') {
   memoryCmsData = nextData
-  persistToLocalCache(nextData)
   broadcastCmsSync(nextData)
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: nextData }))
@@ -1640,47 +1649,54 @@ export function saveCmsData(nextData, passcode = 'uandwe2026') {
 /**
  * Fetch latest CMS content from backend (Neo4j / Server File) into memory
  */
-export async function fetchCmsFromServer() {
-  if (typeof window === 'undefined' || !window.fetch) return { success: false }
+export function fetchCmsFromServer() {
+  if (typeof window === 'undefined' || !window.fetch) return Promise.resolve({ success: false })
+  if (inFlightFetchPromise) return inFlightFetchPromise
 
-  const endpoints = [API_BASE]
-  if (API_BASE !== '/api/cms') endpoints.push('/api/cms')
-  if (!endpoints.includes(DIRECT_API)) endpoints.push(DIRECT_API)
-  if (!endpoints.includes(PROD_DIRECT_API)) endpoints.push(PROD_DIRECT_API)
+  inFlightFetchPromise = (async () => {
+    const endpoints = [API_BASE]
+    if (API_BASE !== '/api/cms') endpoints.push('/api/cms')
+    if (!endpoints.includes(DIRECT_API)) endpoints.push(DIRECT_API)
+    if (!endpoints.includes(PROD_DIRECT_API)) endpoints.push(PROD_DIRECT_API)
 
-  for (const ep of endpoints) {
-    try {
-      const res = await fetch(ep, {
-        headers: { Accept: 'application/json' },
-      })
-      if (!res.ok) continue
-      const json = await res.json()
-      if (json.success && json.data) {
-        const serverData = deepMerge(DEFAULT_CMS_DATA, json.data)
-        memoryCmsData = serverData
-        persistToLocalCache(memoryCmsData)
-        isCmsLoadedFromServer = true
-        serverSyncState = {
-          isOnline: true,
-          source: json.source || 'server',
-          lastSyncedAt: json.updatedAt || new Date().toISOString(),
-          error: null,
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep, {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+        })
+        if (!res.ok) continue
+        const json = await res.json()
+        if (json.success && json.data) {
+          const serverData = deepMerge(DEFAULT_CMS_DATA, json.data)
+          memoryCmsData = serverData
+          isCmsLoadedFromServer = true
+          serverSyncState = {
+            isOnline: true,
+            source: json.source || 'server',
+            lastSyncedAt: json.updatedAt || new Date().toISOString(),
+            error: null,
+          }
+          window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
+          window.dispatchEvent(new CustomEvent(SYNC_STATUS_EVENT, { detail: serverSyncState }))
+          return { success: true, data: memoryCmsData, source: json.source }
         }
-        window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
-        window.dispatchEvent(new CustomEvent(SYNC_STATUS_EVENT, { detail: serverSyncState }))
-        return { success: true, data: memoryCmsData, source: json.source }
-      }
-    } catch {}
-  }
+      } catch {}
+    }
 
-  serverSyncState = {
-    isOnline: false,
-    source: serverSyncState.source,
-    lastSyncedAt: serverSyncState.lastSyncedAt,
-    error: 'Backend offline',
-  }
-  window.dispatchEvent(new CustomEvent(SYNC_STATUS_EVENT, { detail: serverSyncState }))
-  return { success: false }
+    serverSyncState = {
+      isOnline: false,
+      source: serverSyncState.source,
+      lastSyncedAt: serverSyncState.lastSyncedAt,
+      error: 'Backend offline',
+    }
+    window.dispatchEvent(new CustomEvent(SYNC_STATUS_EVENT, { detail: serverSyncState }))
+    return { success: false }
+  })().finally(() => {
+    inFlightFetchPromise = null
+  })
+
+  return inFlightFetchPromise
 }
 
 /**

@@ -172,8 +172,6 @@ export default function Hero({
           thumbnails={false}
           onReady={handleReady}
         />
-        {/* Cinematic dark scrim over left side to ensure typography is 100% readable across all photos */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 via-50% to-transparent/10 pointer-events-none z-[1]" />
         <div className="absolute inset-0 bg-black/15 pointer-events-none z-[1]" />
       </div>
 

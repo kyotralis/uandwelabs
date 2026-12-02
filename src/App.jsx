@@ -1,18 +1,19 @@
-import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { motion, AnimatePresence, } from 'framer-motion'
 import Lenis from 'lenis'
 
-import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
-import AnandaPage from './pages/AnandaPage'
-import DaraPage from './pages/DaraPage'
-import AuraPage from './pages/AuraPage'
-import BlogPage from './pages/BlogPage'
-import AboutUsPage from './pages/AboutUsPage'
-import CareersPage from './pages/CareersPage'
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
-import SecurityPage from './pages/SecurityPage'
-import TermsPage from './pages/TermsPage'
+
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const AnandaPage = lazy(() => import('./pages/AnandaPage'))
+const DaraPage = lazy(() => import('./pages/DaraPage'))
+const AuraPage = lazy(() => import('./pages/AuraPage'))
+const BlogPage = lazy(() => import('./pages/BlogPage'))
+const AboutUsPage = lazy(() => import('./pages/AboutUsPage'))
+const CareersPage = lazy(() => import('./pages/CareersPage'))
+const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage'))
+const SecurityPage = lazy(() => import('./pages/SecurityPage'))
+const TermsPage = lazy(() => import('./pages/TermsPage'))
 
 // Directional Page Slide Variants (CSS Grid Stacked):
 // Entering page slides in on top (zIndex: 20) directly over the existing page (zIndex: 10)
@@ -83,33 +84,27 @@ import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
 import AuthPromptModal from './components/AuthPromptModal'
 import ToastContainer, { showToast } from './components/ui/Toast'
-import {
-  getSavedAccounts,
-  saveAccount,
-  switchActiveAccount,
-  removeSavedAccount,
-  clearAllSavedAccounts,
-} from './utils/accountManager'
+import { authApi } from './services/api'
+import { clearLegacyAuthStorage } from './utils/accountManager'
+import { initAnalytics, trackPageView, trackEvent } from './services/analytics'
 
-function App() {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('uandwe_user')
-      if (saved) {
-        const parsed = JSON.parse(saved)
-        // Purge old mock / placeholder session data
-        if (parsed?.email === 'user@gmail.com' || parsed?.name === 'Google User') {
-          localStorage.removeItem('uandwe_user')
-          localStorage.removeItem('uandwe_token')
-          return null
-        }
-        return parsed
+function App({ initialUser = null, shouldSyncAuth = true }) {
+  const [user, setUser] = useState(initialUser)
+
+  // Clean up legacy localStorage auth/user keys and hydrate session from HttpOnly cookie if bootstrap timed out
+  useEffect(() => {
+    clearLegacyAuthStorage()
+    if (!shouldSyncAuth) return
+    let active = true
+    authApi.getMe().then((dbUser) => {
+      if (active && dbUser) {
+        setUser(dbUser)
       }
-      return null
-    } catch {
-      return null
+    })
+    return () => {
+      active = false
     }
-  })
+  }, [shouldSyncAuth])
 
   // Clean route parser from window.location (supports pathname and strips legacy hash)
   function getRouteInfo() {
@@ -184,8 +179,8 @@ function App() {
     return '/' // Pure root domain for home (e.g. localhost:5174/ or uandwelabs.com) with no /hero
   }
 
-  // Multi-Account Sessions (maximum 2 accounts in the switcher)
-  const [savedAccounts, setSavedAccounts] = useState(() => getSavedAccounts())
+  // In-memory active session list (DB-backed, no localStorage)
+  const savedAccounts = user ? [user] : []
 
   // Initialize from clean URL pathname
   const [currentPage, setCurrentPage] = useState(() => getRouteInfo().page)
@@ -229,6 +224,13 @@ function App() {
     }
   }, [currentPage === 'home' || currentPage === 'ananda' || currentPage === 'dara' || currentPage === 'aura'])
   const [anandaCategory, setAnandaCategory] = useState(() => getRouteInfo().category)
+
+  // Initialize analytics & track SPA page views
+  useEffect(() => {
+    initAnalytics()
+    const path = typeof window !== 'undefined' ? window.location.pathname : '/'
+    trackPageView(path, document.title)
+  }, [currentPage, anandaCategory])
   const [loginMode, setLoginMode] = useState(() => getRouteInfo().mode)
   const [welcomeMessage, setWelcomeMessage] = useState('')
 
@@ -501,10 +503,9 @@ function App() {
       selectedProduct: activeProd,
     }
 
-    // Save into multi-account manager (max 2 accounts kept)
-    const updatedAccounts = saveAccount(enrichedUser)
-    setSavedAccounts(updatedAccounts)
+    // Keep authenticated user in memory only (HttpOnly cookie holds session)
     setUser(enrichedUser)
+    trackEvent('login', { product: activeProd })
     showToast(`Welcome back, ${enrichedUser.name || 'Engineer'}!`, 'success')
     try {
       sessionStorage.setItem('uandwe_selected_product', activeProd)
@@ -585,18 +586,14 @@ function App() {
     }
   }
 
-  // 1-Click Multi-Account Switcher (Swaps between up to 2 saved accounts instantly)
+  // Switch active account in memory
   const handleSwitchAccount = (targetAccount) => {
     if (!targetAccount) return
-    const newActive = switchActiveAccount(targetAccount)
-    if (!newActive) return
-
-    setUser(newActive)
-    setSavedAccounts(getSavedAccounts())
-    showToast(`Switched account to ${newActive.name || newActive.email}`, 'info')
+    setUser(targetAccount)
+    showToast(`Switched account to ${targetAccount.name || targetAccount.email}`, 'info')
 
     // Update active workspace
-    const targetProd = newActive.selectedProduct || 'ananda'
+    const targetProd = targetAccount.selectedProduct || 'ananda'
     try {
       sessionStorage.setItem('uandwe_selected_product', targetProd)
     } catch { }
@@ -612,8 +609,8 @@ function App() {
     }
   }
 
-  // Seamless Product Switcher for the Active Logged-In User
-  const handleSwitchProduct = (productKey) => {
+  // Seamless Product Switcher for the Active Logged-In User (persisted in Neo4j)
+  const handleSwitchProduct = async (productKey) => {
     if (!productKey || !user) return
     const updatedUser = {
       ...user,
@@ -621,13 +618,12 @@ function App() {
     }
     setUser(updatedUser)
     try {
-      localStorage.setItem('uandwe_user', JSON.stringify(updatedUser))
       sessionStorage.setItem('uandwe_selected_product', productKey)
     } catch { }
 
-    // Update in saved accounts
-    const updatedAccounts = saveAccount(updatedUser)
-    setSavedAccounts(updatedAccounts)
+    authApi.switchProduct(productKey).then((dbUser) => {
+      if (dbUser) setUser(dbUser)
+    })
 
     if (productKey === 'ananda-residential') {
       navigateToPage('ananda', '/ananda-residential', 'residential')
@@ -640,42 +636,17 @@ function App() {
     }
   }
 
-  // Remove a saved account from the list
-  const handleRemoveAccount = (email, selectedProduct) => {
-    const { remaining, nextActive } = removeSavedAccount(email, selectedProduct)
-    setSavedAccounts(remaining)
-    if (nextActive) {
-      setUser(nextActive)
-      handleSwitchAccount(nextActive)
-    } else {
-      setUser(null)
-      navigateToPage('home', '/')
-    }
+  // Remove / sign out active account
+  const handleRemoveAccount = () => {
+    handleLogout()
   }
 
-  // On logout: can log out of active account or all accounts
-  const handleLogout = (all = false) => {
-    showToast(all ? 'Signed out of all accounts' : 'Signed out successfully', 'info')
-    if (all) {
-      clearAllSavedAccounts()
-      setSavedAccounts([])
-      setUser(null)
-      navigateToPage('home', '/')
-      return
-    }
-
-    if (user) {
-      const { remaining, nextActive } = removeSavedAccount(user.email, user.selectedProduct)
-      setSavedAccounts(remaining)
-      if (nextActive) {
-        setUser(nextActive)
-        handleSwitchAccount(nextActive)
-        return
-      }
-    }
-
-    clearAllSavedAccounts()
-    setSavedAccounts([])
+  // Logout: clears HttpOnly cookie on backend and clears in-memory state
+  const handleLogout = async () => {
+    trackEvent('logout')
+    showToast('Signed out successfully', 'info')
+    await authApi.logout()
+    clearLegacyAuthStorage()
     setUser(null)
     navigateToPage('home', '/')
   }
@@ -806,6 +777,7 @@ function App() {
             className={`col-start-1 row-start-1 w-full min-h-screen ${currentPage === 'login' ? 'bg-black' : 'bg-white'
               }`}
           >
+            <Suspense fallback={null}>
             {/* Show Login standalone full page */}
             {currentPage === 'login' && (
               <LoginPage
@@ -1013,6 +985,7 @@ function App() {
                 onDismissWelcome={() => setWelcomeMessage('')}
               />
             )}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </div>

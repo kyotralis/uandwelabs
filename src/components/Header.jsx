@@ -941,7 +941,7 @@ export default function Header({
                 }}
                 className="h-11 sm:h-[54px] md:h-[56px] lg:h-[60px] xl:h-[64px] w-auto object-contain group-hover:scale-105 transition-all duration-200 drop-shadow-xs"
               />
-              <span className="text-[13px] sm:text-[17px] xl:text-[19px] font-semibold tracking-[-0.01em] uppercase text-slate-900 group-hover:text-black transition-colors font-['Inter'] whitespace-nowrap">
+              <span className="text-[13px] sm:text-[17px] xl:text-[19px] font-semibold tracking-[-0.01em] text-slate-900 group-hover:text-black transition-colors font-['Inter'] whitespace-nowrap">
                 {companyName}
               </span>
             </a>

@@ -91,6 +91,9 @@ export const DEFAULT_CMS_DATA = {
       "contactEmail": "contact@uandwelabs.com",
       "contactPhone": "+91 80 4123 4567",
       "officeAddress": "Bengaluru Innovation Corridor, Karnataka, India"
+    },
+    "blogsHero": {
+      "image": "https://res.cloudinary.com/fukpn05e/image/upload/v1796203091/uandwelabs/cms/blogs_hero_1796203085963.webp"
     }
   },
   "home": {
@@ -608,35 +611,35 @@ export const DEFAULT_CMS_DATA = {
       {
         "id": "riverside_skyline",
         "category": "City-Scale Atmospheric Modeling",
-        "src": "https://res.cloudinary.com/fukpn05e/image/upload/v1795433130/uandwelabs/cms/goldenHourRiverside_1795433128934.jpg",
-        "thumb": "https://res.cloudinary.com/fukpn05e/image/upload/v1795433130/uandwelabs/cms/goldenHourRiverside_1795433128934.jpg",
+        "src": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505955/uandwelabs/cms/Golden_Hour_Skyline_by_the_Riverside_1795505954604.jpg",
+        "thumb": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505955/uandwelabs/cms/Golden_Hour_Skyline_by_the_Riverside_1795505954604.jpg",
         "headline": "Architecture Meets Physics.",
         "title": "Architecture Meets Physics.",
         "subtitle": "Modeling golden-hour solar glare, thermal heat islands, and lakeside wind corridors across high-rise glass towers and wooded avenues.",
         "desc": "Modeling golden-hour solar glare, thermal heat islands, and lakeside wind corridors across high-rise glass towers and wooded avenues.",
-        "ctaText": "Schedule Technical Review"
+        "ctaText": "SCHEDULE SIMULATION"
       },
       {
         "id": "courtyard_windflow",
         "category": "Passive Cross-Ventilation",
-        "src": "https://res.cloudinary.com/fukpn05e/image/upload/v1795433132/uandwelabs/cms/goldenHourWindflow_1795433130713.jpg",
-        "thumb": "https://res.cloudinary.com/fukpn05e/image/upload/v1795433132/uandwelabs/cms/goldenHourWindflow_1795433130713.jpg",
+        "src": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505959/uandwelabs/cms/Golden-Hour_Courtyard_Windflow_1795505958136.jpg",
+        "thumb": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505959/uandwelabs/cms/Golden-Hour_Courtyard_Windflow_1795505958136.jpg",
         "headline": "Built for the Breeze.",
         "title": "Built for the Breeze.",
         "subtitle": "Simulating natural cross-ventilation, convective pressure drafts, and thermal comfort through tree-lined courtyards and shaded residential terraces.",
         "desc": "Simulating natural cross-ventilation, convective pressure drafts, and thermal comfort through tree-lined courtyards and shaded residential terraces.",
-        "ctaText": "Schedule Technical Review"
+        "ctaText": "SCHEDULE SIMULATION"
       },
       {
         "id": "waterway_masterplan",
         "category": "Biophilic Hydrology",
-        "src": "https://res.cloudinary.com/fukpn05e/image/upload/v1795433134/uandwelabs/cms/geminiEcoCourtyard_1795433132756.jpg",
-        "thumb": "https://res.cloudinary.com/fukpn05e/image/upload/v1795433134/uandwelabs/cms/geminiEcoCourtyard_1795433132756.jpg",
+        "src": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505954/uandwelabs/cms/Gemini_Generated_Image_huaymkhuaymkhuay_1795505953438.jpg",
+        "thumb": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505954/uandwelabs/cms/Gemini_Generated_Image_huaymkhuaymkhuay_1795505953438.jpg",
         "headline": "Water Meets Architecture.",
         "title": "Water Meets Architecture.",
         "subtitle": "Predicting stormwater runoff, waterfront microclimates, and cooling airflow across tiered garden rooftops and green residential waterways.",
         "desc": "Predicting stormwater runoff, waterfront microclimates, and cooling airflow across tiered garden rooftops and green residential waterways.",
-        "ctaText": "Schedule Technical Review"
+        "ctaText": "SCHEDULE SIMULATION"
       }
     ],
     "coreTitle": "The Architecture of Innovation",
@@ -644,11 +647,11 @@ export const DEFAULT_CMS_DATA = {
       "residentialLabel": "Residential Living",
       "commercialLabel": "Commercial Scale",
       "resSolarImage": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505958/uandwelabs/cms/Golden_Hour_Urban_Shadow_Analysis_1795505957033.jpg",
-      "resEarthquakeImage": "/Residential Neighborhood Earthquake Simulation.jpg",
+      "resEarthquakeImage": "https://res.cloudinary.com/fukpn05e/image/upload/v1797247565/uandwelabs/cms/ananda_res_earthquake_1797247564328.webp",
       "resWindImage": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505912/uandwelabs/cms/Aerial_Windflow_Over_Residential_Park_1795505909461.jpg",
       "resFloodImage": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505968/uandwelabs/cms/Storm-Flooded_Residential_Neighborhood_1795505967704.jpg",
       "commSolarImage": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505964/uandwelabs/cms/Modern_Campus_Plaza_with_Dramatic_Shadows_1795505963123.jpg",
-      "commEarthquakeImage": "/Commercial Campus Earthquake Simulation.jpg",
+      "commEarthquakeImage": "https://res.cloudinary.com/fukpn05e/image/upload/v1797247563/uandwelabs/cms/ananda_comm_earthquake_1797247561924.webp",
       "commWindImage": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505913/uandwelabs/cms/Airflow_Streamlines_Across_a_Modern_Campus_1795505912741.jpg",
       "commFloodImage": "https://res.cloudinary.com/fukpn05e/image/upload/v1795505966/uandwelabs/cms/Rainy_Corporate_Plaza_Flood_Model_1795505965666.jpg"
     },
@@ -1510,7 +1513,7 @@ export function isCmsLoaded() {
  * Waits for the initial database CMS fetch before first paint so updated content
  * renders immediately on refresh without flashing old seed/cached values.
  */
-export async function waitForInitialCms(timeoutMs = 2500) {
+export async function waitForInitialCms(timeoutMs = 8000) {
   if (isCmsLoadedFromServer) return true
   const pending = initialFetchPromise || fetchCmsFromServer()
   try {
@@ -1534,6 +1537,7 @@ function getInitialCmsData() {
 
 // Runtime CMS memory store synchronized with backend database
 let memoryCmsData = getInitialCmsData()
+let lastSyncedPayloadStr = ''
 
 // Global listeners for live admin updates and server synchronization
 if (typeof window !== 'undefined') {
@@ -1577,12 +1581,16 @@ if (typeof window !== 'undefined') {
     }
   })
 
-  // 5. Periodic background sync (checks every 60 seconds while active)
+  // 5. Periodic background auto-sync while tab is visible (3s local / 5s prod)
+  const syncIntervalMs =
+    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 3000
+      : 5000
   setInterval(() => {
     if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
       fetchCmsFromServer()
     }
-  }, 60000)
+  }, syncIntervalMs)
 }
 
 // ==========================================
@@ -1660,15 +1668,21 @@ export function fetchCmsFromServer() {
     if (!endpoints.includes(PROD_DIRECT_API)) endpoints.push(PROD_DIRECT_API)
 
     for (const ep of endpoints) {
+      const isLocalEp = ep.startsWith('/') || ep.includes('localhost') || ep.includes('127.0.0.1')
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+      const timer = controller ? setTimeout(() => controller.abort(), isLocalEp ? 1200 : 6000) : null
       try {
         const res = await fetch(ep, {
           cache: 'no-store',
           headers: { Accept: 'application/json' },
+          signal: controller?.signal,
         })
         if (!res.ok) continue
         const json = await res.json()
         if (json.success && json.data) {
           const serverData = deepMerge(DEFAULT_CMS_DATA, json.data)
+          const nextPayloadStr = JSON.stringify(serverData)
+          const hasChanged = nextPayloadStr !== lastSyncedPayloadStr
           memoryCmsData = serverData
           isCmsLoadedFromServer = true
           serverSyncState = {
@@ -1677,11 +1691,17 @@ export function fetchCmsFromServer() {
             lastSyncedAt: json.updatedAt || new Date().toISOString(),
             error: null,
           }
-          window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
+          if (hasChanged) {
+            lastSyncedPayloadStr = nextPayloadStr
+            window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
+          }
           window.dispatchEvent(new CustomEvent(SYNC_STATUS_EVENT, { detail: serverSyncState }))
           return { success: true, data: memoryCmsData, source: json.source }
         }
-      } catch {}
+      } catch {
+      } finally {
+        if (timer) clearTimeout(timer)
+      }
     }
 
     serverSyncState = {

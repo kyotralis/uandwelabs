@@ -108,6 +108,32 @@ export const authApi = {
   },
 
   /**
+   * Request 6-digit OTP to reset password
+   */
+  async forgotPassword(email) {
+    const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    return parseResponse(res, 'Failed to send reset code');
+  },
+
+  /**
+   * Verify OTP and set new password
+   */
+  async resetPassword(email, otp, newPassword) {
+    const res = await fetch(`${API_BASE}/auth/reset-password`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, otp, newPassword }),
+    });
+    return parseResponse(res, 'Failed to reset password');
+  },
+
+  /**
    * Get current authenticated user from HttpOnly cookie session
    */
   async getMe() {

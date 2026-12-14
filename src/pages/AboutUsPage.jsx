@@ -288,7 +288,7 @@ export default function AboutUsPage({
               </h1>
             </div>
 
-            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
               {heroSubtitle}
             </p>
           </div>
@@ -307,7 +307,7 @@ export default function AboutUsPage({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 pt-4 border-t border-black/10">
             <div className="lg:col-span-6">
-              <p className="text-base sm:text-lg text-neutral-700 font-normal leading-relaxed">
+              <p className="text-sm md:text-base text-neutral-700 font-normal leading-relaxed">
                 {isKn
                   ? (ap.originParagraph1 ||
                       'UANDWE LABS began in Bengaluru with a simple, refreshing idea: what if technology stopped demanding your constant attention and instead quietly made the real world a better place to live? In a world filled with endless notifications, fleeting apps, and digital noise, we fell in love with making things you can actually feel, touch, and trust in daily life.')
@@ -316,7 +316,7 @@ export default function AboutUsPage({
               </p>
             </div>
             <div className="lg:col-span-6">
-              <p className="text-base sm:text-lg text-neutral-700 font-normal leading-relaxed">
+              <p className="text-sm md:text-base text-neutral-700 font-normal leading-relaxed">
                 {isKn
                   ? (ap.originParagraph2 ||
                       'Our studio brings together dreamers, architects, craftspeople, and thinkers who care deeply about everyday life. Whether we are designing comfortable spaces where cool breezes flow naturally, or creating gentle devices that keep grandparents safe at home without cameras watching over them, we believe good technology should feel like second nature—protecting your dignity, respecting your peace of mind, and bringing people closer together.')
@@ -380,7 +380,7 @@ export default function AboutUsPage({
                     <h3 className="text-2xl font-normal tracking-tight text-neutral-900 mb-3 group-hover:text-black">
                       {story.title}
                     </h3>
-                    <p className="text-neutral-600 text-sm leading-relaxed">
+                    <p className="text-neutral-600 text-sm md:text-base leading-relaxed">
                       {story.desc}
                     </p>
                   </div>
@@ -430,7 +430,7 @@ export default function AboutUsPage({
                     <h3 className="text-xl sm:text-2xl font-normal tracking-tight text-neutral-950 group-hover:text-white mb-4 leading-snug transition-colors duration-500">
                       {step.title}
                     </h3>
-                    <p className="text-neutral-600 group-hover:text-neutral-300 text-sm leading-relaxed transition-colors duration-500">
+                    <p className="text-neutral-600 group-hover:text-neutral-300 text-sm md:text-base leading-relaxed transition-colors duration-500">
                       {step.desc}
                     </p>
                   </div>
@@ -473,7 +473,7 @@ export default function AboutUsPage({
                     <div className="mb-6">
                       <Quote size={28} className="text-neutral-900/15" />
                     </div>
-                    <p className="text-base sm:text-lg font-normal text-neutral-900 leading-relaxed mb-8">
+                    <p className="text-sm md:text-base font-normal text-neutral-900 leading-relaxed mb-8">
                       "{p.quote}"
                     </p>
                   </div>

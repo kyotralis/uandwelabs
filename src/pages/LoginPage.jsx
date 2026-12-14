@@ -125,6 +125,15 @@ export default function LoginPage({
   const [resendNotification, setResendNotification] = useState('')
   const otpInputRefs = useRef([])
 
+  // Forgot / Reset Password States
+  const [forgotOpen, setForgotOpen] = useState(false)
+  const [forgotStep, setForgotStep] = useState('email') // 'email' | 'reset'
+  const [forgotEmail, setForgotEmail] = useState('')
+  const [forgotOtp, setForgotOtp] = useState('')
+  const [forgotNewPassword, setForgotNewPassword] = useState('')
+  const [forgotLoading, setForgotLoading] = useState(false)
+  const [forgotError, setForgotError] = useState('')
+
   // Resend countdown timer
   useEffect(() => {
     let interval = null
@@ -201,6 +210,14 @@ export default function LoginPage({
       try {
         const userName = formData.name.trim() || cleanEmail.split('@')[0]
         const data = await authApi.register(userName, cleanEmail, formData.password, selectedProduct || 'general')
+        if (data.requiresOtp) {
+          setPendingEmail(data.email || cleanEmail)
+          setOtpValues(['', '', '', '', '', ''])
+          setResendTimer(60)
+          setShowOtpView(true)
+          setSuccessNotice(data.message || `Verification code sent to ${cleanEmail}.`)
+          return
+        }
         setSubmitted(true)
         if (onLogin) {
           onLogin({
@@ -236,6 +253,14 @@ export default function LoginPage({
       setLoading(true)
       try {
         const data = await authApi.login(cleanEmail, formData.password, selectedProduct || 'general')
+        if (data.requiresOtp) {
+          setPendingEmail(data.email || cleanEmail)
+          setOtpValues(['', '', '', '', '', ''])
+          setResendTimer(60)
+          setShowOtpView(true)
+          setSuccessNotice(data.message || `Verification code sent to ${cleanEmail}.`)
+          return
+        }
         setSubmitted(true)
         if (onLogin) {
           onLogin({
@@ -881,7 +906,17 @@ export default function LoginPage({
                             className="w-3.5 h-3.5 rounded border-white/30 bg-transparent text-white accent-white cursor-pointer"
                           />
                           <label htmlFor="terms" className="text-[11.5px] cursor-pointer text-white/75 select-none">
-                            I Agree To <span className="text-white underline">Terms And Conditions</span> Of Service
+                            I Agree To{' '}
+                            <a
+                              href="/terms"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-white underline hover:text-white/80"
+                            >
+                              Terms And Conditions
+                            </a>{' '}
+                            Of Service
                           </label>
                         </div>
                       ) : (
@@ -899,7 +934,12 @@ export default function LoginPage({
                             type="button"
                             onClick={(e) => {
                               e.preventDefault()
-                              setErrorMessage('Password reset instructions have been dispatched to your email.')
+                              setForgotEmail(formData.email.trim())
+                              setForgotOtp('')
+                              setForgotNewPassword('')
+                              setForgotError('')
+                              setForgotStep('email')
+                              setForgotOpen(true)
                             }}
                             className="text-[11.5px] text-white/60 hover:text-white transition-colors hover:underline cursor-pointer bg-transparent border-0 p-0"
                           >
@@ -1011,6 +1051,122 @@ export default function LoginPage({
           </div>
         </div>
       </div>
+      {/* Forgot Password Modal */}
+      {forgotOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-neutral-950 p-6 text-white shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-semibold">
+                {forgotStep === 'email' ? 'Reset Your Password' : 'Enter Code & New Password'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setForgotOpen(false)}
+                className="text-white/50 hover:text-white text-sm cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {forgotError && (
+              <div className="mb-3 rounded-xl bg-red-500/20 border border-red-500/30 p-2.5 text-xs text-red-200">
+                {forgotError}
+              </div>
+            )}
+
+            {forgotStep === 'email' ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  setForgotError('')
+                  const clean = forgotEmail.trim()
+                  if (!clean) {
+                    setForgotError('Please enter your email address.')
+                    return
+                  }
+                  setForgotLoading(true)
+                  try {
+                    await authApi.forgotPassword(clean)
+                    setForgotStep('reset')
+                  } catch (err) {
+                    setForgotError(err.message || 'Failed to send reset code.')
+                  } finally {
+                    setForgotLoading(false)
+                  }
+                }}
+                className="space-y-4"
+              >
+                <p className="text-xs text-white/65">
+                  Enter your account email and we will send a 6-digit verification code to reset your password.
+                </p>
+                <input
+                  type="email"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-xl border border-white/20 bg-white/5 px-3.5 py-2.5 text-xs text-white placeholder-white/40 focus:border-white focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={forgotLoading}
+                  className="w-full rounded-full border border-white/30 bg-white/10 hover:bg-white/20 py-2.5 text-xs font-medium text-white cursor-pointer disabled:opacity-50"
+                >
+                  {forgotLoading ? 'Sending Code...' : 'Send Verification Code'}
+                </button>
+              </form>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  setForgotError('')
+                  if (!forgotOtp.trim() || forgotNewPassword.length < 6) {
+                    setForgotError('Enter the 6-digit code and a new password (min 6 characters).')
+                    return
+                  }
+                  setForgotLoading(true)
+                  try {
+                    const res = await authApi.resetPassword(forgotEmail.trim(), forgotOtp.trim(), forgotNewPassword)
+                    setForgotOpen(false)
+                    setSuccessNotice(res.message || 'Password reset successfully. Please sign in.')
+                  } catch (err) {
+                    setForgotError(err.message || 'Failed to reset password.')
+                  } finally {
+                    setForgotLoading(false)
+                  }
+                }}
+                className="space-y-4"
+              >
+                <p className="text-xs text-white/65">
+                  Code sent to <span className="text-white font-medium">{forgotEmail}</span>
+                </p>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={forgotOtp}
+                  onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="6-digit code"
+                  className="w-full rounded-xl border border-white/20 bg-white/5 px-3.5 py-2.5 text-xs text-white placeholder-white/40 focus:border-white focus:outline-none tracking-widest"
+                />
+                <input
+                  type="password"
+                  value={forgotNewPassword}
+                  onChange={(e) => setForgotNewPassword(e.target.value)}
+                  placeholder="New password (min 6 characters)"
+                  className="w-full rounded-xl border border-white/20 bg-white/5 px-3.5 py-2.5 text-xs text-white placeholder-white/40 focus:border-white focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={forgotLoading}
+                  className="w-full rounded-full border border-white/30 bg-white/10 hover:bg-white/20 py-2.5 text-xs font-medium text-white cursor-pointer disabled:opacity-50"
+                >
+                  {forgotLoading ? 'Updating...' : 'Reset Password'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

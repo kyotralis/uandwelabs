@@ -7,7 +7,6 @@ import {
   auraExpresswayLpr,
   auraMetroBoulevard,
   auraPortTerminal,
-  resolveAuraImage,
 } from '../constants/auraImages'
 
 // Aura Physical AI Slides
@@ -60,12 +59,10 @@ export default function BoardSection({ onNavigateToAura }) {
     return activeSlides.map((slide, idx) => {
       const tr = b.slides?.[idx] || {}
       const fallbackImg = BOARD_SLIDES[idx % BOARD_SLIDES.length]?.src || auraExpresswayLpr
-      const rawSrc = idx === 2 && slide.src?.includes('aura-perimeter-mesh') ? auraPortTerminal : slide.src
-      const rawThumb = idx === 2 && (slide.thumb || slide.src)?.includes('aura-perimeter-mesh') ? auraPortTerminal : (slide.thumb || slide.src)
       return {
         ...slide,
-        src: resolveAuraImage(rawSrc, fallbackImg),
-        thumb: resolveAuraImage(rawThumb, fallbackImg),
+        src: slide.src || slide.thumb || fallbackImg,
+        thumb: slide.thumb || slide.src || fallbackImg,
         title: isKn ? (tr.title || slide.title) : (slide.title || tr.title),
         subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
         meta: isKn ? (tr.meta || slide.meta) : (slide.meta || tr.meta),

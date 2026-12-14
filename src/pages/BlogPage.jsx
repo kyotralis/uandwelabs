@@ -112,6 +112,10 @@ export default function BlogPage({
 
   // Localized and CMS articles list
   const [cmsBlogs] = useCmsContent('blogs')
+  const [cmsSettings] = useCmsContent('settings')
+  const blogHeroImage =
+    cmsSettings?.blogsHero?.image ||
+    'https://res.cloudinary.com/fukpn05e/image/upload/v1796203091/uandwelabs/cms/blogs_hero_1796203085963.webp'
   const articles = useMemo(() => {
     if (isKn && Array.isArray(bp.articles) && bp.articles.length > 0) {
       const cmsList = Array.isArray(cmsBlogs) ? cmsBlogs : []
@@ -249,10 +253,11 @@ export default function BlogPage({
       {/* 1. IMMERSIVE HERO SECTION (ANANDA SWISS BRUTALIST STYLE) */}
       {/* ======================================================== */}
       <div className="relative w-full h-screen min-h-[600px] flex items-end pb-16 sm:pb-20 md:pb-24 pt-28 sm:pt-32 px-[4%] overflow-hidden bg-black">
+        <AdminEditButton section="settings" field="blogsHero" label="Blogs Hero Image" variant="dark" position="hero" />
         {/* Dynamic Image with subtle overlay */}
         <div className="absolute inset-0 z-0">
           <img
-            src="https://res.cloudinary.com/fukpn05e/image/upload/v1796203091/uandwelabs/cms/blogs_hero_1796203085963.webp"
+            src={blogHeroImage}
             alt="UandWe Labs Perspectives & Stories"
             loading="eager"
             fetchPriority="high"
@@ -281,7 +286,7 @@ export default function BlogPage({
               </h1>
             </div>
 
-            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
               {bp.heroSubtitle ||
                 'Notes, design thinking, and engineering breakdowns from our team — exploring environmental physics, autonomous edge silicon, and assistive human care.'}
             </p>
@@ -362,7 +367,7 @@ export default function BlogPage({
           {/* Empty state */}
           {filteredArticles.length === 0 ? (
             <div className="py-24 text-center">
-              <p className="text-neutral-500 text-sm mb-4">
+              <p className="text-neutral-500 text-sm md:text-base mb-4">
                 {bp.noResults || 'No technical dispatches found matching your query.'}
               </p>
               <button
@@ -416,7 +421,7 @@ export default function BlogPage({
                           {art.title}
                         </h3>
 
-                        <p className="text-neutral-500 font-normal text-sm leading-relaxed mb-5 line-clamp-3">
+                        <p className="text-neutral-500 font-normal text-sm md:text-base leading-relaxed mb-5 line-clamp-3">
                           {art.excerpt}
                         </p>
 

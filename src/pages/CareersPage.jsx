@@ -515,7 +515,7 @@ export default function CareersPage({
               </h1>
             </div>
 
-            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
               {heroSubtitle}
             </p>
           </div>
@@ -561,7 +561,7 @@ export default function CareersPage({
                     <h3 className="text-xl sm:text-2xl font-normal tracking-tight text-neutral-950 group-hover:text-white mb-4 leading-snug transition-colors duration-500">
                       {c.title}
                     </h3>
-                    <p className="text-neutral-600 group-hover:text-neutral-300 text-sm leading-relaxed transition-colors duration-500">
+                    <p className="text-neutral-600 group-hover:text-neutral-300 text-sm md:text-base leading-relaxed transition-colors duration-500">
                       {c.desc}
                     </p>
                   </div>
@@ -624,7 +624,7 @@ export default function CareersPage({
                     <h3 className="text-2xl font-normal tracking-tight text-neutral-900 mb-3 group-hover:text-black">
                       {bench.title}
                     </h3>
-                    <p className="text-neutral-600 text-sm leading-relaxed">
+                    <p className="text-neutral-600 text-sm md:text-base leading-relaxed">
                       {bench.desc}
                     </p>
                   </div>
@@ -692,7 +692,7 @@ export default function CareersPage({
                     </div>
 
                     {job.desc && (
-                      <p className="text-neutral-600 text-sm leading-relaxed mb-6">
+                      <p className="text-neutral-600 text-sm md:text-base leading-relaxed mb-6">
                         {job.desc}
                       </p>
                     )}
@@ -773,7 +773,7 @@ export default function CareersPage({
                     <h3 className="text-xl sm:text-2xl font-normal tracking-tight text-neutral-950 group-hover:text-white mb-3 leading-snug transition-colors duration-500">
                       {b.title}
                     </h3>
-                    <p className="text-neutral-600 group-hover:text-neutral-300 text-sm leading-relaxed transition-colors duration-500">
+                    <p className="text-neutral-600 group-hover:text-neutral-300 text-sm md:text-base leading-relaxed transition-colors duration-500">
                       {b.desc}
                     </p>
                   </div>

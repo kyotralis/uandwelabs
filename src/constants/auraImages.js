@@ -7,7 +7,7 @@ export const auraMetroBoulevard =
 export const auraPortTerminal =
   'https://res.cloudinary.com/fukpn05e/image/upload/v1796014734/uandwelabs/cms/aura-sentinel-mountain_1796014732667.jpg'
 export const auraHighwayLprLanes =
-  'https://res.cloudinary.com/fukpn05e/image/upload/v1795772196/uandwelabs/cms/aura-highway-lpr-lanes_1795772194684.jpg'
+  'https://res.cloudinary.com/fukpn05e/image/upload/v1796984149/uandwelabs/cms/aura-highway-lpr-bokeh_1796984146852.webp'
 export const auraPerimeterMesh =
   'https://res.cloudinary.com/fukpn05e/image/upload/v1796015119/uandwelabs/cms/aura-perimeter-corridor_1796015117510.jpg'
 export const auraMetroDuskAvenue =
@@ -18,7 +18,7 @@ export const auraPerimeterSunrise =
   'https://res.cloudinary.com/fukpn05e/image/upload/v1796015455/uandwelabs/cms/aura-perimeter-350m-ringroad_1796015453516.jpg'
 
 const LEGACY_AURA_URL_PATTERN =
-  /aura_1_|aura_2_|aura_sentinel_ladybug|aura_vision_ladybug|hero_aura_highway_lpr|aura_biomimetic_node|aura_350m_perimeter_mesh|hero_compute_board|Twilight_Boulevard_with_Surveillance_Signal|Modern_Boulevard_with_Surveillance_Pole|aura-airport-curbside|aura-campus-checkpoint|aura-smart-city-hero|aura-smart-city-intersection_1795772165474|aura-port-terminal_1795772190811|aura-perimeter-mesh_1795772197157|aura-perimeter-sunrise_1795772209560|^\/aura\//i
+  /aura_1_|aura_2_|aura_sentinel_ladybug|aura_vision_ladybug|hero_aura_highway_lpr|aura_biomimetic_node|aura_350m_perimeter_mesh|hero_compute_board|Twilight_Boulevard_with_Surveillance_Signal|Modern_Boulevard_with_Surveillance_Pole|aura-airport-curbside|aura-campus-checkpoint|aura-smart-city-hero|aura-smart-city-intersection_1795772165474|aura-port-terminal_1795772190811|aura-perimeter-mesh_1795772197157|aura-perimeter-sunrise_1795772209560|aura-highway-lpr-lanes_1795772194684|aura-highway-lpr-rear_1796970689987|aura-highway-lpr-side_1796971049994|aura-highway-lpr-outgoing_1796971650924|aura-highway-lpr-roadside_1796983287528|aura-highway-lpr-backside_1796983749833|^\/aura\//i
 
 /**
  * Replaces legacy Aura URLs (or local `/aura/` cache paths and slot duplicates)

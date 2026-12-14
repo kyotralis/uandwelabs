@@ -1016,6 +1016,12 @@ function App({ initialUser = null, shouldSyncAuth = true }) {
         open={authModal.isOpen}
         onClose={() => setAuthModal((prev) => ({ ...prev, isOpen: false }))}
         onConfirm={handleAuthModalConfirm}
+        onSuccess={(loggedInUser) => {
+          setUser(loggedInUser)
+          trackEvent('login', { product: loggedInUser.selectedProduct || authModal.productKey })
+          setAuthModal((prev) => ({ ...prev, isOpen: false }))
+          showToast(`Welcome back, ${loggedInUser.name || 'Engineer'}!`, 'success')
+        }}
         title={authModal.title}
         message={authModal.message}
         productKey={authModal.productKey}

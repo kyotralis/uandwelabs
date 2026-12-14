@@ -16,7 +16,6 @@ import {
   auraMetroDuskAvenue,
   auraTrafficAvenuePole,
   auraPerimeterSunrise,
-  resolveAuraImage,
 } from '../constants/auraImages'
 import {
   ProductGallery,
@@ -200,20 +199,14 @@ export default function AuraPage({
       ? cmsAura.heroSlides
       : AURA_HERO_SLIDES
 
-    const forbiddenHero = [
-      ['aura-expressway-lpr'],
-      [],
-      ['aura-metro-boulevard', 'aura-smart-city-intersection'],
-    ]
-
     return base.map((slide, idx) => {
       const tr = ap.heroSlides?.[idx] || {}
       const fallbackSlideImg = AURA_HERO_SLIDES[idx % AURA_HERO_SLIDES.length]?.src || auraHighwayLprLanes
-      const blocked = forbiddenHero[idx] || []
+      const resolvedSrc = slide.src || slide.thumb || fallbackSlideImg
       return {
         ...slide,
-        src: resolveAuraImage(slide.src, fallbackSlideImg, blocked),
-        thumb: resolveAuraImage(slide.src || slide.thumb, fallbackSlideImg, blocked),
+        src: resolvedSrc,
+        thumb: resolvedSrc,
         headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
         category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
         subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
@@ -267,15 +260,11 @@ export default function AuraPage({
           : cmsList)
       : ((cmsAura?.gallery && Array.isArray(cmsAura.gallery) && cmsAura.gallery.length > 0) ? cmsAura.gallery : (ap.gallery || AURA_GALLERY))
     const list = rawList.filter((item) => !item.title?.toLowerCase().includes('biomimetic'))
-    const forbiddenGallery = [
-      ['aura-highway-lpr-lanes', 'aura-expressway-lpr'],
-      ['aura-perimeter-mesh'],
-    ]
     return list.map((item, idx) => {
       const fallbackImg = AURA_GALLERY[idx % AURA_GALLERY.length]?.image || auraTrafficAvenuePole
       return {
         ...item,
-        image: resolveAuraImage(item.image || item.src, fallbackImg, forbiddenGallery[idx] || []),
+        image: item.image || item.src || fallbackImg,
       }
     })
   }, [cmsAura?.gallery, ap.gallery, isKn])
@@ -406,7 +395,7 @@ export default function AuraPage({
                 <HeroHeading text={currentHeroSlide.headline} />
 
                 {/* Subtitle Paragraph */}
-                <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+                <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   {currentHeroSlide.subtitle}
                 </p>
 
@@ -519,14 +508,7 @@ export default function AuraPage({
       <div className="relative">
         <AdminEditButton section="aura" field="security" label="Security Showcase" variant="dark" />
         <ProductDarkShowcase
-          backgroundImage={resolveAuraImage(securityData.image, auraSmartCityHero, [
-            'aura-port-terminal',
-            'aura-highway-lpr-lanes',
-            'aura-perimeter-mesh',
-            'aura-metro-dusk-avenue',
-            'aura-traffic-avenue-pole',
-            'aura-perimeter-sunrise',
-          ])}
+          backgroundImage={securityData.image || auraSmartCityHero}
           title={<>{securityData.headingLine1 || ap.darkCanvasTitle?.line1 || 'Zero Cloud Reliance.'} <br /><span className="text-white">{securityData.headingLine2 || ap.darkCanvasTitle?.line2 || 'Absolute Sovereignty.'}</span></>}
           cards={darkCards}
         />
@@ -536,14 +518,7 @@ export default function AuraPage({
       <div className="relative">
         <AdminEditButton section="aura" field="purpose" label="Purpose" />
         <ProductPurposeStatement
-          backgroundImage={resolveAuraImage(purposeData.image, auraExpresswayLpr, [
-            'aura-metro-boulevard',
-            'aura-highway-lpr-lanes',
-            'aura-perimeter-mesh',
-            'aura-metro-dusk-avenue',
-            'aura-traffic-avenue-pole',
-            'aura-perimeter-sunrise',
-          ])}
+          backgroundImage={purposeData.image || auraExpresswayLpr}
           imageAlt="Aura Engineering Purpose"
           line1={purposeData.line1 || ap.purpose?.line1 || "Built for Reliability."}
           line2={purposeData.line2 || ap.purpose?.line2 || "Engineered for the Edge."}

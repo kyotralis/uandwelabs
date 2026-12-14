@@ -117,7 +117,7 @@ export function ProductHero({
 
           {/* Hero description paragraph (Commented out for now) */}
           {/* {description && (
-            <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-['Inter'] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+            <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-['Inter'] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
               {description}
             </p>
           )} */}
@@ -234,7 +234,7 @@ export function ProductArchitectureGrid({ title, features = [], className = '' }
                 {feature.title}
               </h3>
 
-              <p className="text-neutral-500 font-normal text-sm leading-relaxed group-hover:text-neutral-400 transition-colors duration-500">
+              <p className="text-neutral-500 font-normal text-sm md:text-base leading-relaxed group-hover:text-neutral-400 transition-colors duration-500">
                 {feature.desc}
               </p>
             </div>
@@ -281,12 +281,12 @@ export function ProductPillarsGrid({ title, pillars = [], className = '' }) {
                   <h3 className={`text-2xl font-normal text-neutral-900 group-hover:text-white transition-colors duration-500 mb-2 ${isKn ? 'tracking-normal' : 'tracking-tight'}`}>
                     {pillar.title}
                   </h3>
-                  <p className={`text-xs font-mono uppercase text-neutral-500 group-hover:text-neutral-400 transition-colors duration-500 ${isKn ? 'tracking-normal' : 'tracking-wider'}`}>
+                  <p className={`text-[13px] sm:text-sm font-mono uppercase text-neutral-500 group-hover:text-neutral-400 transition-colors duration-500 ${isKn ? 'tracking-normal' : 'tracking-wider'}`}>
                     {pillar.tagline}
                   </p>
                 </div>
 
-                <p className="text-sm text-neutral-500 leading-relaxed font-normal group-hover:text-neutral-300 transition-colors duration-500">
+                <p className="text-sm sm:text-base text-neutral-500 leading-relaxed font-normal group-hover:text-neutral-300 transition-colors duration-500">
                   {pillar.desc}
                 </p>
               </div>
@@ -394,7 +394,7 @@ export function ProductPurposeStatement({
               <span className="block">{line2}</span>
             </h2>
 
-            <p className="text-base sm:text-lg md:text-xl text-neutral-600 font-normal leading-relaxed max-w-2xl text-center mx-auto">
+            <p className="text-sm md:text-base text-neutral-600 font-normal leading-relaxed max-w-2xl text-center mx-auto">
               {description}
             </p>
           </div>

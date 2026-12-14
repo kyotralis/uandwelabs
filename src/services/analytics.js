@@ -9,8 +9,8 @@ const API_BASE =
     : (import.meta.env.VITE_API_BASE ? `${import.meta.env.VITE_API_BASE}/analytics` : '/api/analytics');
 
 const VISITOR_COOKIE = 'uandwe_vid';
-const SESSION_ID_KEY = 'uandwe_analytics_sid';
-const SESSION_LAST_ACT_KEY = 'uandwe_analytics_last_act';
+const SESSION_COOKIE = 'uandwe_sid';
+const SESSION_ACT_COOKIE = 'uandwe_sid_act';
 const SESSION_PAGES_KEY = 'uandwe_analytics_pages';
 const SESSION_LAST_PATH_KEY = 'uandwe_analytics_last_path';
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
@@ -32,9 +32,14 @@ function getCookie(name) {
 
 function setCookie(name, value, days = 365) {
   if (typeof document === 'undefined') return;
-  const maxAge = days * 24 * 60 * 60;
+  const maxAge = days ? `; Max-Age=${days * 24 * 60 * 60}` : '';
   const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`;
+  document.cookie = `${name}=${encodeURIComponent(value)}; Path=/${maxAge}; SameSite=Lax${secure}`;
+}
+
+function setSessionCookie(name, value) {
+  // No Max-Age / Expires: shared across all tabs, automatically cleared when browser closes
+  setCookie(name, value, 0);
 }
 
 export function getOrCreateVisitorId() {
@@ -99,25 +104,21 @@ function saveCurrentPageStats() {
 
 function ensureActiveSession() {
   const now = Date.now();
-  let sid = null;
-  let lastAct = 0;
-  try {
-    sid = sessionStorage.getItem(SESSION_ID_KEY);
-    lastAct = Number(sessionStorage.getItem(SESSION_LAST_ACT_KEY) || 0);
-  } catch {}
+  const sidCookie = getCookie(SESSION_COOKIE);
+  const lastAct = Number(getCookie(SESSION_ACT_COOKIE) || 0);
 
-  const expired = !sid || !lastAct || now - lastAct > SESSION_TIMEOUT_MS;
+  const expired = !sidCookie || !lastAct || now - lastAct > SESSION_TIMEOUT_MS;
   if (expired) {
-    sid = genId('sess');
+    const sid = genId('sess');
     state.sessionId = sid;
     state.sessionStartedAt = now;
     state.sessionActiveMs = 0;
     state.sessionIdleMs = 0;
     state.prevPageViewId = null;
     state.pageStatsByPath = {};
+    setSessionCookie(SESSION_COOKIE, sid);
+    setSessionCookie(SESSION_ACT_COOKIE, String(now));
     try {
-      sessionStorage.setItem(SESSION_ID_KEY, sid);
-      sessionStorage.setItem(SESSION_LAST_ACT_KEY, String(now));
       sessionStorage.removeItem(SESSION_PAGES_KEY);
       sessionStorage.removeItem(SESSION_LAST_PATH_KEY);
     } catch {}
@@ -128,7 +129,7 @@ function ensureActiveSession() {
       userAgentFamily: getUserAgentFamily(),
     });
   } else {
-    state.sessionId = sid;
+    state.sessionId = sidCookie;
     if (Object.keys(state.pageStatsByPath).length === 0) {
       loadPageStats();
     }
@@ -139,9 +140,7 @@ function ensureActiveSession() {
 function markInteraction() {
   const now = Date.now();
   state.lastInteractionAt = now;
-  try {
-    sessionStorage.setItem(SESSION_LAST_ACT_KEY, String(now));
-  } catch {}
+  setSessionCookie(SESSION_ACT_COOKIE, String(now));
 }
 
 function tickEngagement() {

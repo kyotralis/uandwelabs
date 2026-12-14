@@ -211,6 +211,8 @@ export default function DaraPage({
       const tr = dp.heroSlides?.[idx] || {}
       return {
         ...slide,
+        src: slide.src || slide.thumb,
+        thumb: slide.src || slide.thumb,
         headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
         category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
         subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
@@ -577,7 +579,7 @@ export default function DaraPage({
                 <HeroHeading text={currentHeroSlide.headline} />
 
                 {/* Subtitle Paragraph */}
-                <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+                <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   {currentHeroSlide.subtitle}
                 </p>
 

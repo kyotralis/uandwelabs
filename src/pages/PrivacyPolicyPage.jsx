@@ -267,7 +267,7 @@ export default function PrivacyPolicyPage({
                 ? sec.content.split('\n\n').filter(Boolean)
                 : [sec.content].filter(Boolean)
 
-              const sectionEmail = sec.contactEmail || contactEmail
+              const sectionEmail = contactData.contactEmail || cmsPrivacy?.contactEmail || sec.contactEmail || contactEmail
 
               return (
                 <article

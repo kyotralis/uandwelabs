@@ -47,13 +47,13 @@ const geminiEcoCourtyard = 'https://res.cloudinary.com/fukpn05e/image/upload/v17
 const airflowModernCampus = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795505913/uandwelabs/cms/Airflow_Streamlines_Across_a_Modern_Campus_1795505912741.jpg';
 const modernCampusPlazaShadows = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795505964/uandwelabs/cms/Modern_Campus_Plaza_with_Dramatic_Shadows_1795505963123.jpg';
 const rainyPlazaFloodModel = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795505966/uandwelabs/cms/Rainy_Corporate_Plaza_Flood_Model_1795505965666.jpg';
-import earthquakeModernCampus from '../assets/anadha/Commercial Campus Earthquake Simulation.jpg';
+const earthquakeModernCampus = 'https://res.cloudinary.com/fukpn05e/image/upload/v1797247563/uandwelabs/cms/ananda_comm_earthquake_1797247561924.webp';
 
 // Residential Bento Physics Simulation Assets
 const goldenHourUrbanShadow = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795505958/uandwelabs/cms/Golden_Hour_Urban_Shadow_Analysis_1795505957033.jpg';
 const stormFloodedNeighborhood = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795505968/uandwelabs/cms/Storm-Flooded_Residential_Neighborhood_1795505967704.jpg';
 const aerialWindflowResidentialPark = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795505912/uandwelabs/cms/Aerial_Windflow_Over_Residential_Park_1795505909461.jpg';
-import earthquakeResidentialNeighborhood from '../assets/anadha/Residential Neighborhood Earthquake Simulation.jpg';
+const earthquakeResidentialNeighborhood = 'https://res.cloudinary.com/fukpn05e/image/upload/v1797247565/uandwelabs/cms/ananda_res_earthquake_1797247564328.webp';
 
 // Real CFD & Urban Physics Simulation Assets
 const cfdComplexStructure = 'https://res.cloudinary.com/fukpn05e/image/upload/v1795505934/uandwelabs/cms/CFD_Streamlines_Around_Complex_Structure_1795505933664.jpg';
@@ -282,6 +282,14 @@ export default function AnandaPage({
     setIsResidential(initialCategory === 'residential');
   }, [initialCategory]);
 
+  // Keep consultation form sector synced with active Residential/Commercial mode
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      sector: isResidential ? 'residential' : 'commercial',
+    }));
+  }, [isResidential]);
+
   useEffect(() => {
     const handleCategoryChange = (e) => {
       if (e.detail === 'residential') {
@@ -481,32 +489,21 @@ export default function AnandaPage({
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [screenSharing, setScreenSharing] = useState(false);
 
-  // Active Hero Slides (3 requested modern Indian architectural simulation slides)
+  // Active Hero Slides (CMS-driven with ANANDA_HERO_SLIDES fallback)
   const heroSlides = useMemo(() => {
     const knSlides = isKn && Array.isArray(ap.heroSlides) ? ap.heroSlides : null;
     if (cmsAnanda?.heroSlides && Array.isArray(cmsAnanda.heroSlides) && cmsAnanda.heroSlides.length > 0) {
       return cmsAnanda.heroSlides.map((slide, idx) => {
-        const isLegacySlide =
-          !slide.src ||
-          slide.src.includes('hero_ananda_urban_physics') ||
-          slide.src.includes('ananda_hero_exoskeleton') ||
-          slide.src.includes('residential_breeze') ||
-          slide.src.includes('ananda_hero_1795505913763');
         const fallback = ANANDA_HERO_SLIDES[idx];
         const knSlide = knSlides?.[idx];
-        const isLegacyText =
-          !slide.desc ||
-          slide.desc.includes('Diurnal solar ray-casting') ||
-          slide.desc.includes('LBM aerodynamic wind solver and passive cross-ventilation') ||
-          slide.desc.includes('2D shallow water differential hydrology') ||
-          slide.desc.includes('Predict thermal heat island mitigation') ||
-          slide.desc.includes('Self-cooling architectural geometries');
+        const resolvedSrc = slide.src || slide.thumb || fallback?.src;
         return {
           ...slide,
-          src: isLegacySlide ? fallback?.src : slide.src,
-          thumb: isLegacySlide ? fallback?.thumb : (slide.src || slide.thumb || fallback?.thumb),
-          title: knSlide?.title || (isLegacySlide ? fallback?.title : (slide.headline || slide.title || fallback?.title)),
-          desc: knSlide?.desc || (isLegacySlide || isLegacyText ? fallback?.desc : (slide.subtitle || slide.desc || fallback?.desc)),
+          src: resolvedSrc,
+          thumb: resolvedSrc,
+          title: knSlide?.title || slide.headline || slide.title || fallback?.title,
+          desc: knSlide?.desc || slide.subtitle || slide.desc || fallback?.desc,
+          ctaText: knSlide?.ctaText || slide.ctaText || ap.scheduleSimulation || 'SCHEDULE SIMULATION',
         };
       });
     }
@@ -517,8 +514,9 @@ export default function AnandaPage({
       thumb: slide.src || slide.thumb || ANANDA_HERO_SLIDES[idx]?.thumb,
       title: slide.title || ANANDA_HERO_SLIDES[idx]?.title,
       desc: slide.desc || ANANDA_HERO_SLIDES[idx]?.desc,
+      ctaText: slide.ctaText || ap.scheduleSimulation || 'SCHEDULE SIMULATION',
     }));
-  }, [cmsAnanda?.heroSlides, ap.heroSlides, isKn]);
+  }, [cmsAnanda?.heroSlides, ap.heroSlides, ap.scheduleSimulation, isKn]);
 
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
   const [isHeroRevealed, setIsHeroRevealed] = useState(() => anandaHeroRevealedOnce);
@@ -950,7 +948,7 @@ export default function AnandaPage({
                 />
 
                 {/* Subtitle Paragraph: Synchronized with Active Slide */}
-                <p className="mt-5 sm:mt-6 text-sm sm:text-[15.5px] text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+                <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
                   {heroSlides[activeHeroIndex]?.desc || (isResidential
                     ? (ap.heroResidentialFallbackDesc || 'Passive cross-ventilation, daylight autonomy, and microclimate comfort for private villas and estates in real time.')
                     : (ap.heroCommercialFallbackDesc || 'Sub-meter solar ray-casting, Lattice Boltzmann aerodynamic wind fields, and 2D Saint-Venant flood hydrology for commercial scale masterplans.')
@@ -977,7 +975,7 @@ export default function AnandaPage({
                     className="inline-flex items-center gap-4 group cursor-pointer font-sans active:scale-[0.98] transition-transform duration-150"
                   >
                     <span className={`font-semibold uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
-                      {ap.scheduleSimulation || 'SCHEDULE SIMULATION'}
+                      {heroSlides[activeHeroIndex]?.ctaText || ap.scheduleSimulation || 'SCHEDULE SIMULATION'}
                     </span>
 
                     <div className="h-[1.5px] w-12 sm:w-16 bg-white/70 group-hover:w-20 sm:group-hover:w-24 transition-all duration-300" />
@@ -1069,7 +1067,7 @@ export default function AnandaPage({
                     <h3 className="text-xl sm:text-2xl font-normal text-neutral-900 tracking-tight mb-3 sm:mb-4 group-hover:text-white transition-colors duration-700 ease-out font-sans">
                       {feature.title}
                     </h3>
-                    <p className="text-neutral-600 font-normal text-sm leading-relaxed group-hover:text-neutral-300 transition-colors duration-700 ease-out font-sans">
+                    <p className="text-neutral-600 font-normal text-sm md:text-base leading-relaxed group-hover:text-neutral-300 transition-colors duration-700 ease-out font-sans">
                       {feature.desc}
                     </p>
                   </div>
@@ -1111,6 +1109,7 @@ export default function AnandaPage({
                 try {
                   sessionStorage.setItem('ananda_category', nextCategory);
                   localStorage.setItem('uandwe_active_platform', nextCategory);
+                  window.history.replaceState(null, '', next ? '/ananda-residential' : '/ananda');
                 } catch {
                   // ignore
                 }
@@ -1253,7 +1252,7 @@ export default function AnandaPage({
                   <div className="mb-4 sm:mb-6">
                     <Quote size={28} className="text-neutral-900/15" />
                   </div>
-                  <p className="text-base sm:text-lg lg:text-lg xl:text-xl font-normal text-neutral-900 leading-relaxed mb-6 sm:mb-8 flex-grow">
+                  <p className="text-sm md:text-base font-normal text-neutral-900 leading-relaxed mb-6 sm:mb-8 flex-grow">
                     "{testimonial.quote}"
                   </p>
                   <div className="flex items-center gap-3.5 sm:gap-4 pt-5 sm:pt-6 border-t border-black/10">
@@ -1309,7 +1308,7 @@ export default function AnandaPage({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8 pointer-events-none">
                   <h3 className="text-white text-2xl font-normal tracking-tight">{mosaicStudies[0].title}</h3>
-                  <p className="text-neutral-300 font-normal mt-2 text-sm">{mosaicStudies[0].desc}</p>
+                  <p className="text-neutral-300 font-normal mt-2 text-sm md:text-base">{mosaicStudies[0].desc}</p>
                 </div>
               </div>
 
@@ -1333,7 +1332,7 @@ export default function AnandaPage({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-6 sm:p-8 pointer-events-none">
                     <h3 className="text-white text-lg sm:text-xl font-normal tracking-tight">{mosaicStudies[1].title}</h3>
-                    <p className="text-neutral-300 text-xs font-normal mt-2">{mosaicStudies[1].desc}</p>
+                    <p className="text-neutral-300 text-sm md:text-base font-normal mt-2">{mosaicStudies[1].desc}</p>
                   </div>
                 </div>
 
@@ -1355,7 +1354,7 @@ export default function AnandaPage({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-6 sm:p-8 pointer-events-none">
                     <h3 className="text-white text-lg sm:text-xl font-normal tracking-tight">{mosaicStudies[2].title}</h3>
-                    <p className="text-neutral-300 text-xs font-normal mt-2">{mosaicStudies[2].desc}</p>
+                    <p className="text-neutral-300 text-sm md:text-base font-normal mt-2">{mosaicStudies[2].desc}</p>
                   </div>
                 </div>
 
@@ -1377,7 +1376,7 @@ export default function AnandaPage({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-6 sm:p-8 pointer-events-none">
                     <h3 className="text-white text-xl font-normal tracking-tight">{mosaicStudies[3].title}</h3>
-                    <p className="text-neutral-300 text-xs font-normal mt-2">{mosaicStudies[3].desc}</p>
+                    <p className="text-neutral-300 text-sm md:text-base font-normal mt-2">{mosaicStudies[3].desc}</p>
                   </div>
                 </div>
               </div>
@@ -1404,7 +1403,7 @@ export default function AnandaPage({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8 pointer-events-none">
                   <h3 className="text-white text-xl font-normal tracking-tight">{mosaicStudies[4].title}</h3>
-                  <p className="text-neutral-300 text-xs font-normal mt-2">{mosaicStudies[4].desc}</p>
+                  <p className="text-neutral-300 text-sm md:text-base font-normal mt-2">{mosaicStudies[4].desc}</p>
                 </div>
               </div>
 
@@ -1426,7 +1425,7 @@ export default function AnandaPage({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8 pointer-events-none">
                   <h3 className="text-white text-xl font-normal tracking-tight">{mosaicStudies[5].title}</h3>
-                  <p className="text-neutral-300 text-xs font-normal mt-2">{mosaicStudies[5].desc}</p>
+                  <p className="text-neutral-300 text-sm md:text-base font-normal mt-2">{mosaicStudies[5].desc}</p>
                 </div>
               </div>
 
@@ -1448,7 +1447,7 @@ export default function AnandaPage({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-6 sm:p-8 pointer-events-none">
                   <h3 className="text-white text-xl font-normal tracking-tight">{mosaicStudies[6]?.title}</h3>
-                  <p className="text-neutral-300 text-xs font-normal mt-2 leading-relaxed">
+                  <p className="text-neutral-300 text-sm md:text-base font-normal mt-2 leading-relaxed">
                     {mosaicStudies[6]?.desc}
                   </p>
                 </div>
@@ -1472,7 +1471,7 @@ export default function AnandaPage({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-6 sm:p-8 pointer-events-none">
                   <h3 className="text-white text-xl font-normal tracking-tight">{mosaicStudies[7]?.title || 'Metropolitan Massing Masterplan'}</h3>
-                  <p className="text-neutral-300 text-xs font-normal mt-2 leading-relaxed">
+                  <p className="text-neutral-300 text-sm md:text-base font-normal mt-2 leading-relaxed">
                     {mosaicStudies[7]?.desc || 'Multi-acre urban physics convergence, solar diurnal ray-casting, and environmental massing analysis.'}
                   </p>
                 </div>

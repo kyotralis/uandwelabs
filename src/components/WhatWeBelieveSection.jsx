@@ -133,14 +133,14 @@ export default function WhatWeBelieveSection() {
 
             {/* Main Prominent Section Title */}
             <div className="mb-2 sm:mb-3">
-              <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-black select-text ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-[0.03em] leading-none'}`}>
+              <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans text-black select-text whitespace-pre-wrap ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-[0.03em] leading-none'}`}>
                 {line1}
               </h2>
             </div>
 
             {line2 && (
               <div className="mb-4 sm:mb-6">
-                <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-black select-text ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-[0.03em] leading-none'}`}>
+                <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans text-black select-text whitespace-pre-wrap ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-[0.03em] leading-none'}`}>
                   {line2}
                 </h2>
               </div>
@@ -148,8 +148,8 @@ export default function WhatWeBelieveSection() {
 
             {/* Sub-headline */}
             <div className="mb-4 sm:mb-6">
-              <h3 className={`text-xl sm:text-2xl lg:text-[28px] font-light text-slate-900 uppercase leading-snug select-text ${isKn ? 'tracking-normal' : 'tracking-wide'}`}>
-                {isKn ? (b.subtitle || 'Core Engineering Principles') : (beliefsData.subtitle || b.subtitle || 'Core Engineering Principles')}
+              <h3 className={`text-xl sm:text-2xl lg:text-[28px] font-light text-slate-900 leading-snug select-text whitespace-pre-wrap ${isKn ? 'tracking-normal' : 'tracking-wide'}`}>
+                {isKn ? (b.subtitle || 'Core Engineering Principles') : (beliefsData.subtitle !== undefined ? beliefsData.subtitle : (b.subtitle || 'Core Engineering Principles'))}
               </h3>
             </div>
 

@@ -283,7 +283,7 @@ export default function AboutUsPage({
               </button>
             </div>
             <div className="relative inline-block py-1">
-              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white uppercase select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
+              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white select-text whitespace-pre-wrap drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
                 {heroHeadline}
               </h1>
             </div>
@@ -301,7 +301,7 @@ export default function AboutUsPage({
       <div id="mission" className="relative w-full pt-8 sm:pt-12 md:pt-14 pb-6 sm:pb-8 md:pb-10">
         <AdminEditButton section="about" field="mission" label="Mission & Story" />
         <div className="max-w-[1560px] mx-auto px-6 sm:px-12 lg:px-16">
-          <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 mb-6 sm:mb-8 md:mb-10 max-w-4xl ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
+          <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans text-neutral-950 mb-6 sm:mb-8 md:mb-10 max-w-4xl whitespace-pre-wrap ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
             {isKn ? (ap.originTitle || 'Technology Made for Real Life') : (typeof cmsAbout?.mission === 'object' && cmsAbout?.mission?.title ? cmsAbout.mission.title : (ap.originTitle || 'Technology Made for Real Life'))}
           </h2>
 
@@ -343,7 +343,7 @@ export default function AboutUsPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans text-neutral-950 whitespace-pre-wrap ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {ap.studioStoriesTitle || 'Where Ideas Take Shape'}
             </h2>
           </div>
@@ -406,7 +406,7 @@ export default function AboutUsPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans text-neutral-950 whitespace-pre-wrap ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {ap.lifecycleTitle || 'The Engineering Lifecycle'}
             </h2>
           </div>
@@ -449,7 +449,7 @@ export default function AboutUsPage({
         <div className="max-w-[1560px] mx-auto px-6 sm:px-12 lg:px-16">
           <ScrollReveal x={-60} y={0}>
             <div className="mb-6 sm:mb-8 md:mb-10 max-w-3xl">
-              <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
+              <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans text-neutral-950 whitespace-pre-wrap ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
                 {ap.perspectivesTitle || 'Peer & Partner Perspectives'}
               </h2>
             </div>

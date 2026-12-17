@@ -213,10 +213,10 @@ export default function DaraPage({
         ...slide,
         src: slide.src || slide.thumb,
         thumb: slide.src || slide.thumb,
-        headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
-        category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
-        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
-        ctaText: isKn ? (tr.ctaText || slide.ctaText) : (slide.ctaText || tr.ctaText),
+        headline: isKn ? (tr.headline || slide.headline) : (slide.headline !== undefined ? slide.headline : tr.headline),
+        category: isKn ? (tr.category || slide.category) : (slide.category !== undefined ? slide.category : tr.category),
+        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle !== undefined ? slide.subtitle : tr.subtitle),
+        ctaText: isKn ? (tr.ctaText || slide.ctaText) : (slide.ctaText !== undefined ? slide.ctaText : tr.ctaText),
       }
     })
   }, [cmsDara?.heroSlides, dp.heroSlides, isKn])
@@ -579,7 +579,7 @@ export default function DaraPage({
                 <HeroHeading text={currentHeroSlide.headline} />
 
                 {/* Subtitle Paragraph */}
-                <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+                <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] whitespace-pre-wrap">
                   {currentHeroSlide.subtitle}
                 </p>
 
@@ -601,7 +601,7 @@ export default function DaraPage({
                     }}
                     className="inline-flex items-center gap-4 group cursor-pointer font-sans active:scale-[0.98] transition-transform duration-150"
                   >
-                    <span className={`font-semibold uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
+                    <span className={`font-semibold text-white group-hover:text-white/80 transition-colors drop-shadow-sm whitespace-pre-wrap ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
                       {currentHeroSlide.ctaText || dp.heroButtonText || 'REQUEST DEMO'}
                     </span>
 

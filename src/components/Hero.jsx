@@ -101,11 +101,11 @@ export default function Hero({
         ...slide,
         src: slide.src || slide.thumb,
         thumb: slide.src || slide.thumb,
-        category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
-        headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
-        tagline: isKn ? (tr.tagline || slide.tagline) : (slide.tagline || tr.tagline),
-        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
-        ctaText: isKn ? (tr.ctaText || slide.ctaText) : (slide.ctaText || tr.ctaText),
+        category: isKn ? (tr.category || slide.category) : (slide.category !== undefined ? slide.category : tr.category),
+        headline: isKn ? (tr.headline || slide.headline) : (slide.headline !== undefined ? slide.headline : tr.headline),
+        tagline: isKn ? (tr.tagline || slide.tagline) : (slide.tagline !== undefined ? slide.tagline : tr.tagline),
+        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle !== undefined ? slide.subtitle : tr.subtitle),
+        ctaText: isKn ? (tr.ctaText || slide.ctaText) : (slide.ctaText !== undefined ? slide.ctaText : tr.ctaText),
       }
     })
   }, [rawSlides, t, isKn])
@@ -191,7 +191,7 @@ export default function Hero({
               <HeroHeading text={currentSlide.headline} />
 
               {/* Subtitle Paragraph: Staggered Soft Blur & Rise */}
-              <p className="animate-hero-subtitle mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+              <p className="animate-hero-subtitle mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] whitespace-pre-wrap">
                 {currentSlide.subtitle}
               </p>
 

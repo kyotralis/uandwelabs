@@ -79,8 +79,10 @@ export default function Footer({
                 }}
                 className="h-11 sm:h-12 w-auto object-contain group-hover:scale-105 transition-all"
               />
-              <span className="text-[19px] sm:text-[20px] font-semibold tracking-[-0.03em] text-slate-900 group-hover:text-black transition-colors font-['Inter']">
-                {cmsSettings?.footer?.companyName || cmsSettings?.companyName || 'UANDWE LABS'}
+              <span className="text-[19px] sm:text-[20px] font-semibold tracking-[-0.03em] text-slate-900 group-hover:text-black transition-colors font-['Inter'] whitespace-pre">
+                {cmsSettings?.footer?.companyName !== undefined
+                  ? cmsSettings.footer.companyName
+                  : (cmsSettings?.companyName ?? 'UANDWE Labs')}
               </span>
             </a>
 

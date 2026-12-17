@@ -510,7 +510,7 @@ export default function CareersPage({
               </button>
             </div>
             <div className="relative inline-block py-1">
-              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white uppercase select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
+              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white select-text whitespace-pre-wrap drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
                 {heroHeadline}
               </h1>
             </div>
@@ -537,7 +537,7 @@ export default function CareersPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans text-neutral-950 whitespace-pre-wrap ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {cp.cultureTitle || 'How We Work'}
             </h2>
           </div>
@@ -588,7 +588,7 @@ export default function CareersPage({
               willChange: 'transform, opacity',
             }}
           >
-            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-neutral-950 ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
+            <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-normal font-sans text-neutral-950 whitespace-pre-wrap ${isKn ? 'tracking-normal leading-[1.18]' : 'tracking-tight leading-[1.05]'}`}>
               {cp.benchesTitle || 'Life Inside UANDWE LABS'}
             </h2>
           </div>

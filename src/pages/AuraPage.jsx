@@ -207,10 +207,10 @@ export default function AuraPage({
         ...slide,
         src: resolvedSrc,
         thumb: resolvedSrc,
-        headline: isKn ? (tr.headline || slide.headline) : (slide.headline || tr.headline),
-        category: isKn ? (tr.category || slide.category) : (slide.category || tr.category),
-        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle || tr.subtitle),
-        ctaText: isKn ? (tr.ctaText || slide.ctaText) : (slide.ctaText || tr.ctaText),
+        headline: isKn ? (tr.headline || slide.headline) : (slide.headline !== undefined ? slide.headline : tr.headline),
+        category: isKn ? (tr.category || slide.category) : (slide.category !== undefined ? slide.category : tr.category),
+        subtitle: isKn ? (tr.subtitle || slide.subtitle) : (slide.subtitle !== undefined ? slide.subtitle : tr.subtitle),
+        ctaText: isKn ? (tr.ctaText || slide.ctaText) : (slide.ctaText !== undefined ? slide.ctaText : tr.ctaText),
       }
     })
   }, [cmsAura?.heroSlides, ap.heroSlides, isKn])
@@ -417,7 +417,7 @@ export default function AuraPage({
                     }}
                     className="inline-flex items-center gap-4 group cursor-pointer font-sans active:scale-[0.98] transition-transform duration-150"
                   >
-                    <span className={`font-semibold uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
+                    <span className={`font-semibold text-white group-hover:text-white/80 transition-colors drop-shadow-sm whitespace-pre-wrap ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
                       {currentHeroSlide.ctaText || ap.heroButtonText || 'Request Pilot Demo'}
                     </span>
 

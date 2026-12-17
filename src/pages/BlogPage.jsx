@@ -280,7 +280,7 @@ export default function BlogPage({
               </button>
             </div>
             <div className="relative inline-block py-1">
-              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white uppercase select-text drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
+              <h1 className={`text-3xl sm:text-5xl lg:text-6xl xl:text-[64px] font-normal font-sans text-white select-text whitespace-pre-wrap drop-shadow-[0_4px_30px_rgba(0,0,0,0.6)] ${isKn ? 'tracking-normal leading-[1.2]' : 'tracking-[0.03em] leading-[1.08]'}`}>
                 {bp.heroTitle?.line1 || 'Stories & Breakthroughs.'} <br />
                 <span className="text-white">{bp.heroTitle?.line2 || 'Where Ideas Become Real.'}</span>
               </h1>
@@ -543,7 +543,7 @@ export default function BlogPage({
                     </span>
                   </div>
 
-                  <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-neutral-950 uppercase leading-[1.12] mb-6">
+                  <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-neutral-950 leading-[1.12] mb-6 whitespace-pre-wrap">
                     {activeArticle.title}
                   </h1>
 

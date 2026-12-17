@@ -90,7 +90,7 @@ export default function ContactSection() {
               <div className="space-y-6">
                 <h2
                   id="home-contact-heading"
-                  className={`text-4xl sm:text-5xl lg:text-[56px] font-normal text-white uppercase leading-[1.04] ${
+                  className={`text-4xl sm:text-5xl lg:text-[56px] font-normal text-white leading-[1.04] whitespace-pre-wrap ${
                     isKn ? 'tracking-normal' : 'tracking-tight'
                   }`}
                 >
@@ -198,7 +198,7 @@ export default function ContactSection() {
                       className="inline-flex items-center gap-4 group cursor-pointer active:scale-[0.98] transition-transform duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <span
-                        className={`font-semibold uppercase text-white group-hover:text-neutral-300 transition-colors ${
+                        className={`font-semibold text-white group-hover:text-neutral-300 transition-colors whitespace-pre-wrap ${
                           isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'
                         }`}
                       >

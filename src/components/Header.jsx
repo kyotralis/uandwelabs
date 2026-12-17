@@ -196,15 +196,18 @@ export default function Header({
   const localizedSolutions = t.solutions
 
   const headerData = cmsSettings?.header || cmsSettings || {}
-  const companyName = headerData.companyName || cmsSettings?.companyName || 'UANDWE LABS'
+  const companyName =
+    headerData.companyName !== undefined
+      ? headerData.companyName
+      : (cmsSettings?.companyName ?? 'UANDWE Labs')
   const rawLogo = headerData.logo || cmsSettings?.logo || ''
   const logoSrc = rawLogo && !LEGACY_LOGO_PATTERN.test(rawLogo) ? rawLogo : Logo
-  const regionText = headerData.regionText || 'India'
-  const signInText = isKn ? (t?.signIn || 'Sign In') : (headerData.signInText || t?.signIn || 'Sign In')
-  const navProducts = isKn ? (t?.products || 'Products') : (headerData.navProducts || t?.products || 'Products')
-  const navBlogs = isKn ? (t?.blogs || 'Blogs') : (headerData.navBlogs || t?.blogs || 'Blogs')
-  const navAbout = isKn ? (t?.aboutUs || 'About Us') : (headerData.navAbout || t?.aboutUs || 'About Us')
-  const navCareers = isKn ? (t?.careers || 'Careers') : (headerData.navCareers || t?.careers || 'Careers')
+  const regionText = headerData.regionText !== undefined ? headerData.regionText : 'India'
+  const signInText = isKn ? (t?.signIn || 'Sign In') : (headerData.signInText !== undefined ? headerData.signInText : (t?.signIn || 'Sign In'))
+  const navProducts = isKn ? (t?.products || 'Products') : (headerData.navProducts !== undefined ? headerData.navProducts : (t?.products || 'Products'))
+  const navBlogs = isKn ? (t?.blogs || 'Blogs') : (headerData.navBlogs !== undefined ? headerData.navBlogs : (t?.blogs || 'Blogs'))
+  const navAbout = isKn ? (t?.aboutUs || 'About Us') : (headerData.navAbout !== undefined ? headerData.navAbout : (t?.aboutUs || 'About Us'))
+  const navCareers = isKn ? (t?.careers || 'Careers') : (headerData.navCareers !== undefined ? headerData.navCareers : (t?.careers || 'Careers'))
 
   // Compute effective saved accounts (max 2 accounts)
   const effectiveAccounts = useMemo(() => {
@@ -941,7 +944,7 @@ export default function Header({
                 }}
                 className="h-11 sm:h-[54px] md:h-[56px] lg:h-[60px] xl:h-[64px] w-auto object-contain group-hover:scale-105 transition-all duration-200 drop-shadow-xs"
               />
-              <span className="text-[13px] sm:text-[17px] xl:text-[19px] font-semibold tracking-[-0.01em] text-slate-900 group-hover:text-black transition-colors font-['Inter'] whitespace-nowrap">
+              <span className="text-[13px] sm:text-[17px] xl:text-[19px] font-semibold tracking-[-0.01em] text-slate-900 group-hover:text-black transition-colors font-['Inter'] whitespace-pre">
                 {companyName}
               </span>
             </a>
@@ -976,7 +979,7 @@ export default function Header({
                       : 'text-slate-700 hover:text-black hover:bg-slate-100/80'
                   }`}
                 >
-                  <span>{navProducts || t?.products || 'Products'}</span>
+                  <span className="whitespace-pre">{navProducts}</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
                       activeDropdown === 'products' ? 'rotate-180 text-black' : 'group-hover:text-black'
@@ -1223,13 +1226,13 @@ export default function Header({
                     handleDropdownItemClick('blogs', 'BLOGS')
                   }
                 }}
-                className={`px-3 py-1.5 xl:py-2 text-[13.5px] xl:text-[15px] font-medium tracking-normal rounded-full transition-all duration-200 cursor-pointer ${
+                className={`px-3 py-1.5 xl:py-2 text-[13.5px] xl:text-[15px] font-medium tracking-normal rounded-full transition-all duration-200 cursor-pointer whitespace-pre ${
                   activeNav?.toLowerCase() === 'blogs'
                     ? 'text-black bg-slate-100 font-semibold shadow-xs'
                     : 'text-slate-700 hover:text-black hover:bg-slate-100/80'
                 }`}
               >
-                {navBlogs || t?.blogs || 'Blogs'}
+                {navBlogs}
               </button>
 
               {/* 3. About Us */}
@@ -1246,13 +1249,13 @@ export default function Header({
                     handleDropdownItemClick('about', 'ABOUT')
                   }
                 }}
-                className={`px-3 py-1.5 xl:py-2 text-[13.5px] xl:text-[15px] font-medium tracking-normal rounded-full transition-colors duration-150 ease-out active:scale-[0.98] cursor-pointer ${
+                className={`px-3 py-1.5 xl:py-2 text-[13.5px] xl:text-[15px] font-medium tracking-normal rounded-full transition-colors duration-150 ease-out active:scale-[0.98] cursor-pointer whitespace-pre ${
                   activeNav?.toLowerCase() === 'about'
                     ? 'text-black bg-slate-100 font-semibold shadow-xs'
                     : 'text-slate-700 hover:text-black hover:bg-slate-100/80'
                 }`}
               >
-                {navAbout || t?.aboutUs || 'About Us'}
+                {navAbout}
               </button>
 
               {/* 4. Careers */}
@@ -1269,13 +1272,13 @@ export default function Header({
                     handleDropdownItemClick('careers', 'CAREERS')
                   }
                 }}
-                className={`px-3 py-1.5 xl:py-2 text-[13.5px] xl:text-[15px] font-medium tracking-normal rounded-full transition-all duration-200 cursor-pointer ${
+                className={`px-3 py-1.5 xl:py-2 text-[13.5px] xl:text-[15px] font-medium tracking-normal rounded-full transition-all duration-200 cursor-pointer whitespace-pre ${
                   activeNav?.toLowerCase() === 'careers'
                     ? 'text-black bg-slate-100 font-semibold shadow-xs'
                     : 'text-slate-700 hover:text-black hover:bg-slate-100/80'
                 }`}
               >
-                {navCareers || t?.careers || 'Careers'}
+                {navCareers}
               </button>
 
               {typeof window !== 'undefined' && (window.location.search.includes('admin=true') || window.self !== window.top) && (
@@ -1518,9 +1521,9 @@ export default function Header({
                     window.dispatchEvent(new Event('popstate'))
                   }
                 }}
-                className="hidden sm:inline-flex items-center justify-center px-4 xl:px-5 py-1.5 sm:py-2 rounded-full bg-black text-white hover:bg-orange-500 text-[13px] sm:text-[13.5px] xl:text-[14px] font-semibold tracking-wide transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-orange-500/25 active:scale-95 select-none"
+                className="hidden sm:inline-flex items-center justify-center px-4 xl:px-5 py-1.5 sm:py-2 rounded-full bg-black text-white hover:bg-orange-500 text-[13px] sm:text-[13.5px] xl:text-[14px] font-semibold tracking-wide transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-orange-500/25 active:scale-95 select-none whitespace-pre"
               >
-                {signInText || t?.signIn || 'Sign In'}
+                {signInText}
               </button>
             )}
 
@@ -1562,7 +1565,7 @@ export default function Header({
                   onClick={() => handleDropdownItemClick('introduction', 'PRODUCTS')}
                   className="w-full flex items-center justify-between py-2 text-[15px] font-semibold text-black hover:opacity-75"
                 >
-                  <span>{navProducts || t?.products || 'Products'}</span>
+                  <span className="whitespace-pre">{navProducts}</span>
                   <ArrowRight className="w-4 h-4 text-black" />
                 </button>
                 <div className="pl-1 py-1 space-y-2">
@@ -1640,7 +1643,7 @@ export default function Header({
                   onClick={() => handleDropdownItemClick('blogs', 'BLOGS')}
                   className="w-full flex items-center justify-between py-2 sm:py-2.5 px-2 rounded-xl text-[14.5px] sm:text-[15px] font-semibold text-black hover:bg-slate-50 transition-colors"
                 >
-                  <span>{t?.blogs || 'Blogs'}</span>
+                  <span className="whitespace-pre">{navBlogs}</span>
                   <ArrowRight className="w-4 h-4 text-black" />
                 </button>
 
@@ -1657,7 +1660,7 @@ export default function Header({
                   }}
                   className="w-full flex items-center justify-between py-2 sm:py-2.5 px-2 rounded-xl text-[14.5px] sm:text-[15px] font-semibold text-black hover:bg-slate-50 transition-colors"
                 >
-                  <span>{t?.aboutUs || 'About Us'}</span>
+                  <span className="whitespace-pre">{navAbout}</span>
                   <ArrowRight className="w-4 h-4 text-black" />
                 </button>
 
@@ -1674,7 +1677,7 @@ export default function Header({
                   }}
                   className="w-full flex items-center justify-between py-2 sm:py-2.5 px-2 rounded-xl text-[14.5px] sm:text-[15px] font-semibold text-black hover:bg-slate-50 transition-colors"
                 >
-                  <span>{t?.careers || 'Careers'}</span>
+                  <span className="whitespace-pre">{navCareers}</span>
                   <ArrowRight className="w-4 h-4 text-black" />
                 </button>
               </div>
@@ -1787,9 +1790,9 @@ export default function Header({
                     setMobileMenuOpen(false)
                     if (onNavigateToLogin) onNavigateToLogin('signin')
                   }}
-                  className="w-full py-2.5 rounded-full bg-black text-white hover:bg-orange-500 font-semibold text-xs text-center transition-colors cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-black text-white hover:bg-orange-500 font-semibold text-xs text-center transition-colors cursor-pointer whitespace-pre"
                 >
-                  {t?.signIn || 'Sign In'}
+                  {signInText}
                 </button>
               )}
             </div>

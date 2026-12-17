@@ -497,13 +497,16 @@ export default function AnandaPage({
         const fallback = ANANDA_HERO_SLIDES[idx];
         const knSlide = knSlides?.[idx];
         const resolvedSrc = slide.src || slide.thumb || fallback?.src;
+        const resolvedTitle = knSlide?.title ?? (slide.headline !== undefined ? slide.headline : (slide.title !== undefined ? slide.title : fallback?.title));
+        const resolvedDesc = knSlide?.desc ?? (slide.subtitle !== undefined ? slide.subtitle : (slide.desc !== undefined ? slide.desc : fallback?.desc));
+        const resolvedCta = knSlide?.ctaText ?? (slide.ctaText !== undefined ? slide.ctaText : (ap.scheduleSimulation || 'SCHEDULE SIMULATION'));
         return {
           ...slide,
           src: resolvedSrc,
           thumb: resolvedSrc,
-          title: knSlide?.title || slide.headline || slide.title || fallback?.title,
-          desc: knSlide?.desc || slide.subtitle || slide.desc || fallback?.desc,
-          ctaText: knSlide?.ctaText || slide.ctaText || ap.scheduleSimulation || 'SCHEDULE SIMULATION',
+          title: resolvedTitle,
+          desc: resolvedDesc,
+          ctaText: resolvedCta,
         };
       });
     }
@@ -948,7 +951,7 @@ export default function AnandaPage({
                 />
 
                 {/* Subtitle Paragraph: Synchronized with Active Slide */}
-                <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+                <p className="mt-5 sm:mt-6 text-sm md:text-base text-white font-normal leading-relaxed max-w-xl font-sans min-h-[64px] sm:min-h-[72px] drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] whitespace-pre-wrap">
                   {heroSlides[activeHeroIndex]?.desc || (isResidential
                     ? (ap.heroResidentialFallbackDesc || 'Passive cross-ventilation, daylight autonomy, and microclimate comfort for private villas and estates in real time.')
                     : (ap.heroCommercialFallbackDesc || 'Sub-meter solar ray-casting, Lattice Boltzmann aerodynamic wind fields, and 2D Saint-Venant flood hydrology for commercial scale masterplans.')
@@ -974,7 +977,7 @@ export default function AnandaPage({
                     }}
                     className="inline-flex items-center gap-4 group cursor-pointer font-sans active:scale-[0.98] transition-transform duration-150"
                   >
-                    <span className={`font-semibold uppercase text-white group-hover:text-white/80 transition-colors drop-shadow-sm ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
+                    <span className={`font-semibold text-white group-hover:text-white/80 transition-colors drop-shadow-sm whitespace-pre-wrap ${isKn ? 'text-[13px] tracking-normal' : 'text-[11.5px] tracking-[0.2em]'}`}>
                       {heroSlides[activeHeroIndex]?.ctaText || ap.scheduleSimulation || 'SCHEDULE SIMULATION'}
                     </span>
 

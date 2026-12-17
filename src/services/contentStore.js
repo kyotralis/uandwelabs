@@ -1504,6 +1504,7 @@ export function deepMerge(target, source) {
 let isCmsLoadedFromServer = false
 let inFlightFetchPromise = null
 let initialFetchPromise = null
+let hasLoadedFromLocalBackend = false
 
 export function isCmsLoaded() {
   return isCmsLoadedFromServer
@@ -1513,7 +1514,7 @@ export function isCmsLoaded() {
  * Waits for the initial database CMS fetch before first paint so updated content
  * renders immediately on refresh without flashing old seed/cached values.
  */
-export async function waitForInitialCms(timeoutMs = 8000) {
+export async function waitForInitialCms(timeoutMs = 10000) {
   if (isCmsLoadedFromServer) return true
   const pending = initialFetchPromise || fetchCmsFromServer()
   try {
@@ -1538,18 +1539,25 @@ function getInitialCmsData() {
 // Runtime CMS memory store synchronized with backend database
 let memoryCmsData = getInitialCmsData()
 let lastSyncedPayloadStr = ''
+let lastLocalMutationAt = 0
+
+function applyIncomingLocalCms(nextCms) {
+  memoryCmsData = deepMerge(DEFAULT_CMS_DATA, nextCms)
+  lastSyncedPayloadStr = JSON.stringify(memoryCmsData)
+  lastLocalMutationAt = Date.now()
+  isCmsLoadedFromServer = true
+}
 
 // Global listeners for live admin updates and server synchronization
 if (typeof window !== 'undefined') {
   // 1. Direct postMessage from embedded Admin parent frame
   window.addEventListener('message', (e) => {
     if (e.data?.type === 'CMS_UPDATE' && e.data.cms) {
-      memoryCmsData = deepMerge(DEFAULT_CMS_DATA, e.data.cms)
-      isCmsLoadedFromServer = true
+      applyIncomingLocalCms(e.data.cms)
       broadcastCmsSync(memoryCmsData)
       window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
     } else if (e.data?.type === 'CMS_REFRESH') {
-      fetchCmsFromServer()
+      fetchCmsFromServer({ force: true })
     }
   })
 
@@ -1559,8 +1567,7 @@ if (typeof window !== 'undefined') {
       const bc = new BroadcastChannel(BROADCAST_CHANNEL)
       bc.onmessage = (e) => {
         if (e.data?.type === 'CMS_SYNC' && e.data.data) {
-          memoryCmsData = deepMerge(DEFAULT_CMS_DATA, e.data.data)
-          isCmsLoadedFromServer = true
+          applyIncomingLocalCms(e.data.data)
           window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
         }
       }
@@ -1604,10 +1611,10 @@ export function getCmsData() {
  * Save CMS data directly to Express Backend and broadcast across tabs
  */
 export function saveCmsData(nextData, passcode = 'uandwe2026') {
-  memoryCmsData = nextData
-  broadcastCmsSync(nextData)
+  applyIncomingLocalCms(nextData)
+  broadcastCmsSync(memoryCmsData)
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: nextData }))
+    window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: memoryCmsData }))
   }
 
   // Direct sync to Express backend
@@ -1657,20 +1664,33 @@ export function saveCmsData(nextData, passcode = 'uandwe2026') {
 /**
  * Fetch latest CMS content from backend (Neo4j / Server File) into memory
  */
-export function fetchCmsFromServer() {
+export function fetchCmsFromServer({ force = false } = {}) {
   if (typeof window === 'undefined' || !window.fetch) return Promise.resolve({ success: false })
+  if (!force && isCmsLoadedFromServer && Date.now() - lastLocalMutationAt < 12000) {
+    return Promise.resolve({ success: true, data: memoryCmsData, source: serverSyncState.source })
+  }
   if (inFlightFetchPromise) return inFlightFetchPromise
 
+  const fetchStartedAt = Date.now()
+
   inFlightFetchPromise = (async () => {
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+
     const endpoints = [API_BASE]
     if (API_BASE !== '/api/cms') endpoints.push('/api/cms')
     if (!endpoints.includes(DIRECT_API)) endpoints.push(DIRECT_API)
-    if (!endpoints.includes(PROD_DIRECT_API)) endpoints.push(PROD_DIRECT_API)
+    // Never fall back from local backend to production Vercel if local backend has already served data
+    if (!isLocalHost || !hasLoadedFromLocalBackend) {
+      if (!endpoints.includes(PROD_DIRECT_API)) endpoints.push(PROD_DIRECT_API)
+    }
 
     for (const ep of endpoints) {
       const isLocalEp = ep.startsWith('/') || ep.includes('localhost') || ep.includes('127.0.0.1')
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
-      const timer = controller ? setTimeout(() => controller.abort(), isLocalEp ? 1200 : 6000) : null
+      // Allow enough time (9.5s) for backend Neo4j queries (8s backend timeout) before aborting
+      const timer = controller ? setTimeout(() => controller.abort(), 9500) : null
       try {
         const res = await fetch(ep, {
           cache: 'no-store',
@@ -1680,6 +1700,17 @@ export function fetchCmsFromServer() {
         if (!res.ok) continue
         const json = await res.json()
         if (json.success && json.data) {
+          if (isLocalHost && isLocalEp) {
+            hasLoadedFromLocalBackend = true
+          }
+          // Discard responses for fetches that started before a newer local Admin edit/save
+          if (lastLocalMutationAt > fetchStartedAt) {
+            return { success: true, data: memoryCmsData, source: serverSyncState.source }
+          }
+          // In production, never overwrite live Neo4j content with a frozen local_file fallback
+          if (!isLocalHost && isCmsLoadedFromServer && serverSyncState.source === 'neo4j' && json.source === 'local_file') {
+            return { success: true, data: memoryCmsData, source: serverSyncState.source }
+          }
           const serverData = deepMerge(DEFAULT_CMS_DATA, json.data)
           const nextPayloadStr = JSON.stringify(serverData)
           const hasChanged = nextPayloadStr !== lastSyncedPayloadStr

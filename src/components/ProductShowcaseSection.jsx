@@ -94,7 +94,7 @@ export default function ProductShowcaseSection({
 
             {/* Main Prominent Product Title (Word-by-word for Kannada conjuncts, Character-by-character for Latin) */}
             <div className="mb-3 sm:mb-4">
-              <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans uppercase text-black leading-none select-text ${isKn ? 'tracking-normal' : 'tracking-[0.03em]'}`}>
+              <h2 className={`text-4xl sm:text-5xl lg:text-6xl font-normal font-sans text-black leading-none select-text whitespace-pre-wrap ${isKn ? 'tracking-normal' : 'tracking-[0.03em]'}`}>
                 <VerticalCutReveal
                   key={`${isKn ? 'kn' : 'en'}-title-${title}`}
                   splitBy={isKn ? 'words' : 'characters'}
@@ -114,7 +114,7 @@ export default function ProductShowcaseSection({
 
             {/* Sub-headline (Word-by-word Cut Reveal) */}
             <div className="mb-4 sm:mb-6">
-              <h3 className={`text-xl sm:text-2xl lg:text-[28px] font-light text-slate-900 uppercase leading-snug select-text ${isKn ? 'tracking-normal' : 'tracking-wide'}`}>
+              <h3 className={`text-xl sm:text-2xl lg:text-[28px] font-light text-slate-900 leading-snug select-text whitespace-pre-wrap ${isKn ? 'tracking-normal' : 'tracking-wide'}`}>
                 <VerticalCutReveal
                   key={`${isKn ? 'kn' : 'en'}-sub-${subtitle}`}
                   splitBy="words"
@@ -191,7 +191,7 @@ export default function ProductShowcaseSection({
                   onClick={handleNextSectionClick}
                   className="inline-flex items-center gap-3.5 sm:gap-4 group cursor-pointer font-sans select-none active:scale-[0.98] transition-all duration-150"
                 >
-                  <span className={`text-xs sm:text-[13px] font-semibold uppercase text-slate-900 group-hover:text-black transition-colors ${isKn ? 'tracking-normal' : 'tracking-[0.18em]'}`}>
+                  <span className={`text-xs sm:text-[13px] font-semibold text-slate-900 group-hover:text-black transition-colors whitespace-pre-wrap ${isKn ? 'tracking-normal' : 'tracking-[0.18em]'}`}>
                     {buttonText}
                   </span>
                   <div className="h-[1.5px] w-10 sm:w-14 bg-slate-300 group-hover:w-16 sm:group-hover:w-20 group-hover:bg-black transition-all duration-300" />
